@@ -1,106 +1,110 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Pelatih - SSB</title>
+    <title>SSB Dashboard - Coach Panel</title>
     <link rel="manifest" href="./manifest.json">
-    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.10.2/dist/full.min.css" rel="stylesheet" type="text/css" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap"
-        rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
 </head>
+<body class="bg-slate-50 min-h-screen pb-12">
 
-<body class="bg-[#f8fafc] min-h-screen">
-    <!-- Header: Kita pakai h-auto biar dia menyesuaikan isi, nggak nutupi bawahnya -->
-    <header class="bg-gradient-to-r from-[#d00000] to-[#990000] p-10 text-white shadow-2xl relative overflow-hidden">
-        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 relative z-10">
-            <div class="flex items-center gap-5">
-                <img src="assets/logo.jpg" class="w-16 h-16 rounded-full border-2 border-white object-cover shadow-lg"
-                    alt="Logo SSB">
-                <div>
-                    <h1 class="text-3xl font-black leading-none text-white">Dashboard Pelatih</h1>
-                    <p class="text-md font-bold opacity-80 mt-1">Selamat Datang Coach <span class="text-amber-500">Bagas
-                            Saputra</span></p>
-                </div>
-            </div>
-            <button onclick="window.location.href='index.html'"
-                class="bg-black/10 backdrop-blur-md px-5 py-2 rounded-2xl border border-white/20 text-xs font-bold">
-                Logout
-            </button>
+    <!-- Header Merah & Bola -->
+    <header class="bg-[#cc0000] p-6 text-white shadow-lg relative overflow-hidden mb-6">
+        <div class="absolute right-[-10px] top-[-10px] opacity-20">
+            <svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="m12 2-3.5 5h7L12 2ZM2 12l5 3.5v-7L2 12ZM22 12l-5-3.5v7l5-12ZM12 22l3.5-5h-7l3.5 5Z"/></svg>
         </div>
-        <div class="absolute -right-5 -bottom-5 opacity-10 text-9xl italic font-black">⚽</div>
+        <div class="max-w-md mx-auto flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full border-2 border-white/30 bg-white flex items-center justify-center overflow-hidden">
+                <img src="assets/logo.png" class="w-full h-full object-cover">
+            </div>
+            <div>
+                <h1 class="text-xl font-extrabold tracking-tight">SSB Dashboard</h1>
+                <p class="text-xs text-amber-400 font-bold uppercase tracking-widest">Dashboard <span class="text-white">Coach</span></p>
+            </div>
+        </div>
     </header>
 
-    <main class="max-w-6xl mx-auto p-6">
-        <!-- Statistik Cards: Nggak pakai margin negatif biar nggak naik ke header -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <div class="bg-white p-6 rounded-[2rem] shadow-md border border-slate-100 flex items-center gap-4">
-                <div class="bg-blue-50 p-3 rounded-xl text-blue-900">
-                    <i data-lucide="users" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <p class="text-sm font-black text-slate-400 mb-1">Total Pemain</p>
-                    <p class="text-2xl font-black text-slate-800">12 <span
-                            class="text-xs font-medium text-slate-500">Anak</span></p>
-                </div>
+    <main class="max-w-md mx-auto px-6">
+        <!-- Selamat Datang & Tombol Logout -->
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h2 class="text-lg font-bold text-slate-800 leading-tight">Selamat Datang,</h2>
+                <h3 class="text-xl font-black text-slate-800">Coach <span class="text-amber-500">Bagas Saputra</span></h3>
             </div>
+            <button onclick="logout()" class="w-10 h-10 rounded-full bg-red-50 text-red-500 flex items-center justify-center border border-red-100 active:scale-95 transition-all">
+                <i data-lucide="log-out" class="w-5 h-5"></i>
+            </button>
+        </div>
 
-            <div class="bg-white p-6 rounded-[2rem] shadow-md border border-slate-100 flex items-center gap-4">
-                <div class="bg-red-50 p-3 rounded-xl text-red-600">
-                    <i data-lucide="zap" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <p class="text-sm font-black text-slate-400 mb-1">Sesi Latihan</p>
-                    <p class="text-2xl font-black text-red-600">Aktif</p>
-                </div>
+        <!-- Dropdown Kategori -->
+        <div class="mb-6">
+            <select class="w-full bg-white border border-slate-200 p-4 rounded-2xl font-bold text-slate-500 shadow-sm outline-none">
+                <option value="u14">U-14</option>
+            </select>
+        </div>
+
+        <!-- Row 3 Box Info Kecil -->
+        <div class="grid grid-cols-3 gap-3 mb-8 text-center">
+            <div class="bg-white p-3 rounded-2xl border-2 border-blue-900 shadow-sm">
+                <i data-lucide="user" class="w-5 h-5 text-blue-900 mx-auto mb-1"></i>
+                <p class="text-[9px] font-bold text-slate-800">Total Murid</p>
+                <p class="text-xs font-black text-blue-900 mt-0.5">12 <span class="text-[9px] font-normal text-slate-400">Anak</span></p>
             </div>
-
-            <div class="bg-white p-6 rounded-[2rem] shadow-md border border-slate-100 flex items-center gap-4">
-                <div class="bg-amber-50 p-3 rounded-xl text-amber-600">
-                    <i data-lucide="shield-check" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <p class="text-sm font-black text-slate-400 mb-1">Kategori Tim</p>
-                    <p class="text-2xl font-black text-amber-500">U-14</p>
-                </div>
+            <div class="bg-white p-3 rounded-2xl border-2 border-red-700 shadow-sm">
+                <i data-lucide="calendar" class="w-5 h-5 text-red-700 mx-auto mb-1"></i>
+                <p class="text-[9px] font-bold text-slate-800">Tahun Ajaran</p>
+                <p class="text-[10px] font-black text-red-700 mt-1">2025/2026</p>
+            </div>
+            <div class="bg-white p-3 rounded-2xl border-2 border-amber-400 shadow-sm">
+                <i data-lucide="layers" class="w-5 h-5 text-amber-400 mx-auto mb-1"></i>
+                <p class="text-[9px] font-bold text-slate-800">Kelas</p>
+                <p class="text-xs font-black text-amber-500 mt-0.5">U-14</p>
             </div>
         </div>
 
-        <h3 class="font-black text-slate-800 text-lg mb-6 px-2 opacity-50">Pilih aktivitas
-        </h3>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <a href="input.html"
-                class="bg-white p-8 rounded-[2.5rem] shadow-md hover:shadow-xl hover:bg-red-50 transition-all text-center border border-slate-100 group">
-                <div
-                    class="bg-slate-50 w-16 h-16 mx-auto rounded-2xl mb-4 flex items-center justify-center group-hover:bg-red-600 group-hover:text-white transition-colors">
-                    <i data-lucide="edit-3" class="w-6 h-6"></i>
-                </div>
-                <p class="font-black text-lg text-slate-800">Input Nilai</p>
-                <p class="text-sm text-slate-400 mt-1 font-medium">Update performa mingguan</p>
+        <!-- Menu Navigasi Gede 4 Pilihan -->
+        <div class="grid grid-cols-2 gap-4">
+            <!-- 1. ABSEN -->
+            <a href="absen.html" class="bg-white p-5 rounded-[2rem] border border-slate-100 shadow-sm text-center flex flex-col items-center justify-center min-h-[140px] active:scale-95 transition-all">
+                <i data-lucide="scan" class="w-8 h-8 text-slate-700 mb-3"></i>
+                <h4 class="font-bold text-slate-800 text-xs">Scan untuk Absen</h4>
+                <p class="text-[9px] text-slate-400 mt-1 leading-tight">Scan barcode di kartu pelajar untuk absen</p>
             </a>
 
-            <a href="leaderboard.html"
-                class="bg-white p-8 rounded-[2.5rem] shadow-md hover:shadow-xl hover:bg-blue-50 transition-all text-center border border-slate-100 group">
-                <div
-                    class="bg-slate-50 w-16 h-16 mx-auto rounded-2xl mb-4 flex items-center justify-center group-hover:bg-blue-900 group-hover:text-white transition-colors">
-                    <i data-lucide="trophy" class="w-6 h-6"></i>
-                </div>
-                <p class="font-black text-lg text-slate-800">Leaderboard</p>
-                <p class="text-sm text-slate-400 mt-1 font-medium">Pantau klasemen pemain terbaik</p>
+            <!-- 2. FIX REDIRECT: Diarahkan lurus ke input-nilai.html -->
+            <a href="input.html" class="bg-white p-5 rounded-[2rem] border border-slate-100 shadow-sm text-center flex flex-col items-center justify-center min-h-[140px] active:scale-95 transition-all">
+                <i data-lucide="edit-3" class="w-8 h-8 text-slate-700 mb-3"></i>
+                <h4 class="font-bold text-slate-800 text-xs">Input Nilai</h4>
+                <p class="text-[9px] text-slate-400 mt-1 leading-tight">Update performa player dalam 3 bulan</p>
+            </a>
+
+            <!-- 3. ADMINISTRASI -->
+            <a href="administrasi.html" class="bg-white p-5 rounded-[2rem] border border-slate-100 shadow-sm text-center flex flex-col items-center justify-center min-h-[140px] active:scale-95 transition-all">
+                <i data-lucide="folder-open" class="w-8 h-8 text-slate-700 mb-3"></i>
+                <h4 class="font-bold text-slate-800 text-xs">Administrasi</h4>
+                <p class="text-[9px] text-slate-400 mt-1 leading-tight">Scan barcode di kartu pelajar untuk absen</p>
+            </a>
+
+            <!-- 4. LEADERBOARD COACH -->
+            <a href="leaderboard-coach.html" class="bg-white p-5 rounded-[2rem] border border-slate-100 shadow-sm text-center flex flex-col items-center justify-center min-h-[140px] active:scale-95 transition-all">
+                <i data-lucide="medal" class="w-8 h-8 text-slate-700 mb-3"></i>
+                <h4 class="font-bold text-slate-800 text-xs">Leaderboard</h4>
+                <p class="text-[9px] text-slate-400 mt-1 leading-tight">Pantau performa tiap player</p>
             </a>
         </div>
+
+        <p class="text-center text-[10px] text-slate-300 font-bold mt-12 uppercase tracking-wider">SSB Leaderboard V0.1</p>
     </main>
 
-    <script>lucide.createIcons();</script>
+    <script>
+        lucide.createIcons();
+        function logout() {
+            if (confirm("Keluar ke halaman login?")) window.location.href = "index.html";
+        }
+    </script>
 </body>
-
 </html>

@@ -3,90 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Input Performa - SSB</title>
-    <link rel="manifest" href="./manifest.json">
-    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.10.2/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <title>Input Penilaian - SSB Coach</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
 </head>
+<body class="bg-slate-50 min-h-screen pb-12">
 
-<body class="bg-[#f8fafc] min-h-screen">
-    <header class="bg-gradient-to-r from-[#d00000] to-[#990000] p-12 text-white shadow-2xl relative overflow-hidden">
-        <div class="max-w-4xl mx-auto flex items-center gap-6 relative z-10">
-            <button onclick="history.back()" class="bg-white/20 p-3 rounded-2xl hover:bg-white/40 transition-all shadow-lg">
-                <i data-lucide="arrow-left" class="w-6 h-6"></i>
-            </button>
+    <!-- Header Merah -->
+    <header class="bg-[#cc0000] p-6 text-white shadow-lg relative mb-6">
+        <div class="max-w-md mx-auto flex items-center gap-4">
+            <img src="assets/logo.png" class="w-12 h-12 rounded-full border-2 border-white/20">
             <div>
-                <h1 class="text-3xl font-black leading-none">Input Performa</h1>
-                <p class="text-sm opacity-70 font-bold">Evaluasi Pemain Mingguan</p>
+                <h1 class="text-xl font-extrabold tracking-tight">SSB Dashboard</h1>
+                <p class="text-xs text-amber-400 font-bold uppercase">Dashboard Coach</p>
             </div>
         </div>
     </header>
 
-    <div class="max-w-4xl mx-auto p-6 -mt-10 relative z-20 mt-5">
-        <div class="glass-card p-8 md:p-12 rounded-[3rem] shadow-2xl space-y-8">
-            
-            <div class="form-control">
-                <label class="label mb-2"><span class="text-kg font-medium text-slate-400">Target Pemain</span></label>
-                <div class="relative">
-                    <select class="select select-bordered w-full bg-slate-50 rounded-2xl pl-12 font-bold focus:border-red-600 focus:ring-0">
-                        <option disabled selected>Cari Nama Pemain...</option>
-                        <option>Bagus Prayoga</option>
-                        <option>Dimas Anggara</option>
-                        <option>Rizky Fauzi</option>
-                        <option>Eko Prasetyo</option>
-                        <option>Fajar Siddiq</option>
-                    </select>
-                    <i data-lucide="user" class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                </div>
-            </div>
+    <main class="max-w-md mx-auto px-6">
+        <!-- Title & Back -->
+        <div class="flex items-center gap-4 mb-6">
+            <a href="dashboard.html" class="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm active:scale-95 transition-all">
+                <i data-lucide="chevron-left" class="w-5 h-5 text-slate-700"></i>
+            </a>
+            <h2 class="text-xl font-black text-slate-800">Input Penilaian</h2>
+        </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div class="form-control">
-                    <label class="label mb-2"><span class="text-kg font-medium text-slate-400">Dribbling</span></label>
-                    <div class="relative">
-                        <input type="number" placeholder="1-100" class="input input-bordered w-full bg-slate-50 rounded-2xl pl-12 font-bold focus:border-red-600">
-                        <i data-lucide="zap" class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-red-500"></i>
-                    </div>
-                </div>
-                <div class="form-control">
-                    <label class="label mb-2"><span class="text-kg font-medium text-slate-400">Passing</span></label>
-                    <div class="relative">
-                        <input type="number" placeholder="1-100" class="input input-bordered w-full bg-slate-50 rounded-2xl pl-12 font-bold focus:border-red-600">
-                        <i data-lucide="move-right" class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-blue-500"></i>
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-control bg-slate-50 p-6 rounded-[2rem] border border-slate-100">
-                <div class="flex justify-between items-center mb-6">
-                    <span class="text-kg font-medium text-slate-400">Shooting Power</span>
-                    <span class="bg-red-100 text-red-600 px-4 py-1 rounded-full text-xs font-black italic">80%</span>
-                </div>
-                <input type="range" min="0" max="100" value="80" class="range range-error range-sm">
-                <div class="w-full flex justify-between text-md px-2 mt-2 font-medium text-slate-400">
-                    <span>Low</span>
-                    <span>Medium</span>
-                    <span>Max</span>
-                </div>
-            </div>
-
-            <div class="flex flex-col gap-4 pt-6">
-                <button onclick="alert('Berhasil! Data performa pemain telah diperbarui.'); history.back()" class="btn bg-[#d00000] hover:bg-[#990000] border-none text-white h-16 rounded-xl text-lg font-bold shadow-xl shadow-red-200">
-                    Simpan Performa
-                </button>
+        <!-- Dropdowns Atas -->
+        <div class="space-y-3 mb-6">
+            <select class="w-full bg-white border border-slate-200 p-4 rounded-2xl font-semibold text-slate-400 shadow-sm outline-none">
+                <option>Kelas</option>
+                <option value="u14">U-14</option>
+            </select>
+            <select class="w-full bg-white border border-slate-200 p-4 rounded-2xl font-semibold text-slate-400 shadow-sm outline-none">
+                <option>Nama Player</option>
+                <option value="bagus">Bagus Prayoga</option>
+            </select>
+            <div class="relative">
+                <input type="date" id="tanggal-input" class="w-full bg-white border border-slate-200 p-4 rounded-2xl font-semibold text-slate-500 shadow-sm outline-none focus:border-red-600 transition-all appearance-none">
             </div>
         </div>
-    </div>
+
+        <!-- BLOK 1: PENILAIAN TEKNIK -->
+        <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm mb-5 text-center">
+            <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-4">Penilaian Teknik</h3>
+            <div class="space-y-3">
+                <input type="number" placeholder="Passing" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500">
+                <input type="number" placeholder="Shoting" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500">
+                <input type="number" placeholder="Dribling" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500">
+            </div>
+        </div>
+
+        <!-- BLOK 2: PENILAIAN FISIK -->
+        <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm mb-6 text-center">
+            <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-4">Penilaian Fisik</h3>
+            <div class="space-y-3">
+                <input type="number" placeholder="Stamina" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500">
+                <input type="number" placeholder="Agility" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500">
+                <input type="number" placeholder="Strangt" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500">
+            </div>
+        </div>
+
+        <!-- Tombol Simpan Merah Tebal -->
+        <button onclick="alert('Data Nilai Berhasil Disimpan!')" class="w-full bg-[#cc0000] text-white font-bold py-4 rounded-2xl shadow-md active:scale-95 transition-all text-sm uppercase tracking-wider">
+            Simpan
+        </button>
+
+        <p class="text-center text-[10px] text-slate-300 font-bold mt-8 uppercase">SSB Leaderboard V0.1</p>
+    </main>
 
     <script>lucide.createIcons();</script>
 </body>
