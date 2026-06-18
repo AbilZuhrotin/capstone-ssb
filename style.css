@@ -1,0 +1,39 @@
+/* Import Font Biar Premium */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+:root {
+  --ssb-red: #d00000;
+  --ssb-blue: #1d3557;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: #f3f4f6;
+}
+
+/* Animasi biar gak statis (Biar Dosen Terkesan) */
+.fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* Bentuk Kartu FIFA Merah */
+.fifa-card-red {
+    background: linear-gradient(135deg, #1a1a1a 0%, #780000 100%);
+    /* Ini yang bikin bentuknya melengkung Bil */
+    clip-path: polygon(0% 15%, 50% 0%, 100% 15%, 100% 85%, 50% 100%, 0% 85%);
+    border: 2px solid #d00000;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(208, 0, 0, 0.3);
+}
+
+.stat-line {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.text-crimson {
+    color: #ff4d4d;
+}
