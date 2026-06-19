@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamera Scanner - SSB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body class="bg-slate-50 min-h-screen pb-12 font-['Plus_Jakarta_Sans']">
+
+    <header class="bg-[#cc0000] p-6 text-white shadow-lg text-center mb-6">
+        <h1 class="text-xl font-extrabold">SSB Dashboard</h1>
+        <p class="text-xs text-amber-400 font-bold uppercase">Dashboard Coach</p>
+    </header>
+
+    <main class="max-w-md mx-auto px-6">
+        <div class="flex items-center gap-4 mb-6">
+            <a href="dashboard.html" class="w-10 h-10 rounded-full bg-white border flex items-center justify-center shadow-sm active:scale-95 transition-all">
+                <i data-lucide="arrow-left" class="text-slate-700 w-5 h-5"></i>
+            </a>
+            <h2 class="text-xl font-black text-slate-800">KAMERA SCANNER</h2>
+        </div>
+
+        <div class="bg-white p-4 rounded-[2rem] shadow-sm border text-center mb-6">
+            <div class="w-full aspect-square bg-slate-900 rounded-2xl overflow-hidden border relative">
+                <div id="preview-kamera" class="w-full h-full"></div>
+            </div>
+            
+            <button onclick="startKameraManual()" class="mt-4 bg-[#cc0000] text-white text-xs font-bold py-2.5 px-5 rounded-xl shadow-sm active:scale-95 transition-all">
+                Nyalakan Kamera
+            </button>
+            <p class="text-[10px] font-bold text-slate-400 mt-3 uppercase tracking-wider">Klik tombol di atas jika kamera belum aktif</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-[2rem] shadow-sm border">
+            <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">Siswa Hadir Hari Ini</h3>
+            <div id="log-list" class="text-xs font-bold text-slate-600 space-y-2">
+                <p id="no-data" class="text-slate-400 italic">Belum ada siswa yang di-scan</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // 1. Inisialisasi engine kamera pasif (Murni Video)
+        const html5Qrcode = new Html5Qrcode("preview-kamera");
+        
+        // 2. Jika QR Code berhasil terbaca
+        function onScanSuccess(decodedText) {
+            alert(`Absen Berhasil!\nSiswa ID: ${decodedText}`);
+            
+            const noDataText = document.getElementById("no-data");
+            if(noDataText) noDataText.remove();
+
+            const waktu = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            const logList = document.getElementById("log-list");
+            
+            const itemBaru = `
+                <div class="p-3 bg-emerald-50 text-emerald-700 rounded-xl flex justify-between items-center border border-emerald-100">
+                    <div>
+                        <span class="block font-black text-slate-700">ID Siswa: ${decodedText}</span>
+                        <span class="text-[10px] text-emerald-600 uppercase font-bold">Hadir Masuk</span>
+                    </div>
+                    <span class="bg-white px-2 py-1 rounded-md shadow-sm text-[10px] text-slate-500">${waktu} WIB</span>
+                </div>
+            `;
+            logList.insertAdjacentHTML('afterbegin', itemBaru);
+        }
+
+        // 3. Fungsi utama menyalakan kamera hardware hp/laptop
+        function startKameraManual() {
+            const config = { fps: 10, qrbox: 220 };
+            
+            // Coba tembak kamera belakang (environment) dahulu
+            html5Qrcode.start({ facingMode: "environment" }, config, onScanSuccess)
+            .catch(err => {
+                // Jika gagal/di laptop, fallback tembak kamera depan (user)
+                html5Qrcode.start({ facingMode: "user" }, config, onScanSuccess)
+                .catch(err2 => {
+                    alert("Gagal mengakses kamera. Pastikan browser sudah diberi izin/permission kamera ya!");
+                });
+            });
+        }
+
+        // Auto-start saat halaman pertama kali dimuat
+        window.addEventListener('DOMContentLoaded', startKameraManual);
+    </script>
+</body>
+</html>

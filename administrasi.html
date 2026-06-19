@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrasi Akun - SSB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 min-h-screen pb-12 font-['Plus_Jakarta_Sans'] relative">
+
+    <header class="bg-[#cc0000] p-6 text-white shadow-lg text-center mb-6">
+        <h1 class="text-xl font-extrabold">SSB Dashboard</h1>
+        <p class="text-xs text-amber-400 font-bold uppercase">Dashboard Coach</p>
+    </header>
+
+    <main class="max-w-md mx-auto px-6">
+        <div class="flex items-center gap-4 mb-6">
+            <a href="dashboard.html" class="w-10 h-10 rounded-full bg-white border flex items-center justify-center shadow-sm">
+                <i data-lucide="arrow-left" class="text-slate-700 w-5 h-5"></i>
+            </a>
+            <h2 class="text-xl font-black text-slate-800">ADMINISTRASI AKUN</h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <button onclick="alert('Buka Form Tambah Akun Baru')" class="p-4 bg-white border rounded-2xl text-center active:scale-95 transition-all flex flex-col items-center justify-center gap-1 shadow-sm">
+                <i data-lucide="user-plus" class="text-blue-600 w-5 h-5"></i>
+                <span class="text-xs font-bold text-slate-700">Tambah Akun</span>
+            </button>
+            <button onclick="alert('Menampilkan Daftar Siswa yang Sudah Lulus')" class="p-4 bg-white border rounded-2xl text-center active:scale-95 transition-all flex flex-col items-center justify-center gap-1 shadow-sm">
+                <i data-lucide="graduation-cap" class="text-emerald-600 w-5 h-5"></i>
+                <span class="text-xs font-bold text-slate-700">View Lulus</span>
+            </button>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-xs font-bold text-slate-400 uppercase mb-1.5 ml-1">Pilih Kelas</label>
+            <select id="kelas-select" onchange="cekKelas(this.value)" class="w-full bg-white border border-slate-200 p-4 rounded-2xl font-bold text-slate-700 shadow-sm outline-none">
+                <option value="u14">U-14</option>
+                <option value="u12">U-12</option>
+                <option value="u10">U-10</option>
+            </select>
+        </div>
+
+        <div class="mb-6">
+            <button id="btn-massal" onclick="prosesMassal()" class="w-full bg-slate-800 text-white font-bold py-3.5 rounded-2xl shadow-sm text-xs uppercase tracking-wider active:scale-95 transition-all">
+                Kelulusan Massal Kategori U-14
+            </button>
+        </div>
+
+        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 ml-1">Daftar Akun Siswa</h3>
+        <div class="space-y-3">
+            
+            <div class="bg-white p-4 rounded-3xl border shadow-sm flex justify-between items-center">
+                <div>
+                    <h4 id="nama-player-001" class="font-black text-slate-800 text-sm">Bagus Prayoga</h4>
+                    <p class="text-[10px] text-slate-400 font-bold">ID: 001 • <span id="status-badge" class="text-emerald-600">Aktif</span></p>
+                </div>
+                
+                <select id="aksi-manual-select" onchange="kelolaManual(this.value, 'Bagus Prayoga')" class="bg-slate-50 border text-xs font-bold py-1.5 px-2 rounded-xl text-slate-600 outline-none">
+                    <option value="">Kelola</option>
+                    <option value="pindah">Pindah Kelas</option>
+                    <option value="nonaktif">Nonaktifkan</option>
+                    <option value="aktif">Aktifkan</option>
+                </select>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="modal-pindah" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-6 hidden">
+        <div class="bg-white rounded-[2rem] p-6 w-full max-w-sm shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <h3 class="text-base font-black text-slate-800 mb-1">Pindah Kelas Manual</h3>
+            <p id="modal-desc" class="text-xs text-slate-400 mb-4 font-medium">Memindahkan siswa Bagus Prayoga</p>
+            
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Pilih Kelas Baru</label>
+            <select id="kelas-tujuan-select" class="w-full bg-slate-50 border p-3 rounded-xl font-bold text-slate-700 text-xs mb-5 outline-none">
+                <option value="U-14">U-14</option>
+                <option value="U-12">U-12</option>
+                <option value="U-10">U-10</option>
+            </select>
+
+            <div class="flex gap-3">
+                <button onclick="tutupModal()" class="flex-1 bg-slate-100 text-slate-600 font-bold py-3 rounded-xl text-xs active:scale-95 transition-all">
+                    Batal
+                </button>
+                <button onclick="submitPindahKelas()" class="flex-1 bg-[#cc0000] text-white font-bold py-3 rounded-xl text-xs shadow-md shadow-red-100 active:scale-95 transition-all">
+                    Pindahkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Variabel global untuk menampung nama siswa temporer
+        let siswaDipilih = "";
+
+        function cekKelas(kelas) {
+            const btn = document.getElementById('btn-massal');
+            if (kelas === 'u14') {
+                btn.innerText = "Kelulusan Massal Kategori U-14";
+            } else {
+                btn.innerText = `Naikkan Seluruh Kelas ${kelas.toUpperCase()} ke Kelas Baru`;
+            }
+        }
+
+        function prosesMassal() {
+            const kelas = document.getElementById('kelas-select').value;
+            if(kelas === 'u14') {
+                confirm("Apakah Anda yakin ingin MELULUSKAN seluruh siswa angkatan U-14?");
+            } else {
+                confirm(`Apakah Anda yakin ingin MENAIKKAN seluruh siswa ${kelas.toUpperCase()} ke tingkatan kelas baru?`);
+            }
+        }
+
+        // Fungsi pemicu kelola manual per individu siswa
+        function kelolaManual(aksi, nama) {
+            if(!aksi) return;
+            
+            if(aksi === 'pindah') {
+                siswaDipilih = nama;
+                document.getElementById('modal-desc').innerText = `Memindahkan siswa: ${nama}`;
+                document.getElementById('modal-pindah').classList.remove('hidden'); // Munculkan pop-up modal
+            } else if(aksi === 'nonaktif') {
+                alert(`Akun ${nama} telah dinonaktifkan.`);
+                document.getElementById('status-badge').innerText = "Nonaktif";
+                document.getElementById('status-badge').className = "text-red-500";
+            } else if(aksi === 'aktif') {
+                alert(`Akun ${nama} diaktifkan kembali.`);
+                document.getElementById('status-badge').innerText = "Aktif";
+                document.getElementById('status-badge').className = "text-emerald-600";
+            }
+            
+            // Reset dropdown kelola biar balik ke tulisan "Kelola" semula
+            document.getElementById('aksi-manual-select').value = "";
+        }
+
+        function tutupModal() {
+            document.getElementById('modal-pindah').classList.add('hidden');
+        }
+
+        // FUNGSI SUBMIT KELAS BARU NYATA
+        function submitPindahKelas() {
+            const kelasBaru = document.getElementById('kelas-tujuan-select').value;
+            
+            // Tampilkan alert konfirmasi sukses submit
+            alert(`Sukses! ${siswaDipilih} berhasil dipindahkan secara manual ke kelas ${kelasBaru}.`);
+            
+            // Tutup pop-up modal
+            tutupModal();
+        }
+    </script>
+</body>
+</html>
