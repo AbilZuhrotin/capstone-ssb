@@ -6,74 +6,213 @@
     <title>Input Penilaian - SSB Coach</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
 </head>
 <body class="bg-slate-50 min-h-screen pb-12">
 
-    <!-- Header Merah -->
-    <header class="bg-[#cc0000] p-6 text-white shadow-lg relative mb-6">
-        <div class="max-w-md mx-auto flex items-center gap-4">
-            <img src="assets/logo.png" class="w-12 h-12 rounded-full border-2 border-white/20">
+    <header class="bg-[#cc0000] p-6 text-white shadow-lg relative overflow-hidden mb-6">
+        <div class="absolute right-[-20px] top-[-20px] opacity-10">
+            <img width="120" height="120" src="https://img.icons8.com/ios-filled/50/football2--v1.png" alt="football2--v1"/>
+        </div>
+        <div class="max-w-md mx-auto flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full border-2 border-white/30 bg-white flex items-center justify-center overflow-hidden">
+                <img src="assets/logo.png" class="w-full h-full object-cover">
+            </div>
             <div>
-                <h1 class="text-xl font-extrabold tracking-tight">SSB Dashboard</h1>
-                <p class="text-xs text-amber-400 font-bold uppercase">Dashboard Coach</p>
+                <h1 class="text-xl font-extrabold tracking-tight">SSB Susukan Youth United</h1>
+                <p class="text-xs text-amber-400 font-bold uppercase tracking-widest">Dashboard <span class="text-white">Coach</span></p>
             </div>
         </div>
     </header>
 
     <main class="max-w-md mx-auto px-6">
-        <!-- Title & Back -->
         <div class="flex items-center gap-4 mb-6">
             <a href="dashboard.html" class="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm active:scale-95 transition-all">
                 <i data-lucide="chevron-left" class="w-5 h-5 text-slate-700"></i>
             </a>
-            <h2 class="text-xl font-black text-slate-800">Input Penilaian</h2>
+            <h2 class="text-xl font-black text-slate-800">Input Penilaian (Track Record)</h2>
         </div>
 
-        <!-- Dropdowns Atas -->
         <div class="space-y-3 mb-6">
-            <select class="w-full bg-white border border-slate-200 p-4 rounded-2xl font-semibold text-slate-400 shadow-sm outline-none">
-                <option>Kelas</option>
-                <option value="u14">U-14</option>
+            <select id="player-select" onchange="fetchNilaiTerakhirPlayer(this.value)" class="w-full bg-white border border-slate-200 p-4 rounded-2xl font-bold text-slate-700 shadow-sm outline-none cursor-pointer focus:border-red-600">
+                <option value="">Pilih Nama Player</option>
             </select>
-            <select class="w-full bg-white border border-slate-200 p-4 rounded-2xl font-semibold text-slate-400 shadow-sm outline-none">
-                <option>Nama Player</option>
-                <option value="bagus">Bagus Prayoga</option>
-            </select>
+            
             <div class="relative">
                 <input type="date" id="tanggal-input" class="w-full bg-white border border-slate-200 p-4 rounded-2xl font-semibold text-slate-500 shadow-sm outline-none focus:border-red-600 transition-all appearance-none">
             </div>
         </div>
 
-        <!-- BLOK 1: PENILAIAN TEKNIK -->
-        <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm mb-5 text-center">
-            <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-4">Penilaian Teknik</h3>
-            <div class="space-y-3">
-                <input type="number" placeholder="Passing" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500">
-                <input type="number" placeholder="Shoting" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500">
-                <input type="number" placeholder="Dribling" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500">
+        <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm mb-5">
+            <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-4 text-center">Penilaian Teknik</h3>
+            <div class="space-y-4">
+                <div class="text-left">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Passing</label>
+                    <input type="number" id="val-passing" placeholder="Masukkan nilai passing" min="0" max="100" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500 font-bold text-slate-700">
+                </div>
+                <div class="text-left">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Shoting</label>
+                    <input type="number" id="val-shoting" placeholder="Masukkan nilai shoting" min="0" max="100" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500 font-bold text-slate-700">
+                </div>
+                <div class="text-left">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Dribling</label>
+                    <input type="number" id="val-dribling" placeholder="Masukkan nilai dribling" min="0" max="100" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500 font-bold text-slate-700">
+                </div>
             </div>
         </div>
 
-        <!-- BLOK 2: PENILAIAN FISIK -->
-        <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm mb-6 text-center">
-            <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-4">Penilaian Fisik</h3>
-            <div class="space-y-3">
-                <input type="number" placeholder="Stamina" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500">
-                <input type="number" placeholder="Agility" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500">
-                <input type="number" placeholder="Strangt" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500">
+        <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm mb-6">
+            <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-4 text-center">Penilaian Fisik</h3>
+            <div class="space-y-4">
+                <div class="text-left">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Stamina</label>
+                    <input type="number" id="val-stamina" placeholder="Masukkan nilai stamina" min="0" max="100" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500 font-bold text-slate-700">
+                </div>
+                <div class="text-left">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Agility</label>
+                    <input type="number" id="val-agility" placeholder="Masukkan nilai agility" min="0" max="100" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500 font-bold text-slate-700">
+                </div>
+                <div class="text-left">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Strangt</label>
+                    <input type="number" id="val-strangt" placeholder="Masukkan nilai strangt" min="0" max="100" class="w-full bg-white p-3.5 border border-slate-200 rounded-xl text-sm outline-none focus:border-red-500 font-bold text-slate-700">
+                </div>
             </div>
         </div>
 
-        <!-- Tombol Simpan Merah Tebal -->
-        <button onclick="alert('Data Nilai Berhasil Disimpan!')" class="w-full bg-[#cc0000] text-white font-bold py-4 rounded-2xl shadow-md active:scale-95 transition-all text-sm uppercase tracking-wider">
-            Simpan
+        <button id="btn-simpan" onclick="simpanTrackRecordBaru()" class="w-full bg-[#cc0000] text-white font-bold py-4 rounded-2xl shadow-md active:scale-95 transition-all text-sm uppercase tracking-wider">
+            Simpan Rekam Penilaian Baru
         </button>
 
-        <p class="text-center text-[10px] text-slate-300 font-bold mt-8 uppercase">SSB Leaderboard V0.1</p>
+        <p class="text-center text-[10px] font-bold text-slate-300 pt-6">SSB Susukan Youth United V1.0</p>
     </main>
 
-    <script>lucide.createIcons();</script>
+    <script src="app.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // 1. Set default tanggal hari ini otomatis
+        document.getElementById('tanggal-input').valueAsDate = new Date();
+
+        // 2. Load list nama siswa U-14 aktif ke dropdown
+        async function loadDropdownSiswa() {
+            const select = document.getElementById("player-select");
+            try {
+                const { data, error } = await _supabase
+                    .from('users')
+                    .select('id_user, nama, role, bio_player(status, kelas)')
+                    .eq('role', 'player');
+
+                if (error) throw error;
+
+                data.forEach(user => {
+                    const bio = user.bio_player && user.bio_player[0] ? user.bio_player[0] : null;
+                    if (bio && bio.kelas === 14 && bio.status === 'aktif') {
+                        const opt = document.createElement('option');
+                        opt.value = user.id_user;
+                        opt.innerText = user.nama;
+                        select.appendChild(opt);
+                    }
+                });
+            } catch (err) {
+                console.error("Gagal memuat list player:", err.message);
+            }
+        }
+
+        // 3. Ambil nilai paling terakhir (terbaru) berdasarkan tanggal_input teratas
+        async function fetchNilaiTerakhirPlayer(idUser) {
+            if (!idUser) {
+                resetFormNilai();
+                return;
+            }
+
+            try {
+                const { data, error } = await _supabase
+                    .from('score')
+                    .select('*')
+                    .eq('id_users', idUser)
+                    .order('tanggal_input', { ascending: false }) // Urutkan dari tanggal terbaru
+                    .limit(1) // Ambil 1 data teratas saja
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (data) {
+                    // Tampilkan nilai latihan terakhirnya sebagai modal acuan edit Coach
+                    document.getElementById("val-passing").value = data.passing || 0;
+                    document.getElementById("val-shoting").value = data.shoting || 0;
+                    document.getElementById("val-dribling").value = data.dribling || 0;
+                    document.getElementById("val-stamina").value = data.stamina || 0;
+                    document.getElementById("val-agility").value = data.agility || 0;
+                    document.getElementById("val-strangt").value = data.strangt || 0;
+                } else {
+                    resetFormNilai();
+                }
+            } catch (err) {
+                console.error("Gagal mengambil skor terakhir:", err.message);
+            }
+        }
+
+        // 4. ALUR BARU: Melakukan INSERT data sebagai record perkembangan baru
+        async function simpanTrackRecordBaru() {
+            const idUser = document.getElementById("player-select").value;
+            const tanggal = document.getElementById("tanggal-input").value;
+            const btn = document.getElementById("btn-simpan");
+
+            if (!idUser || !tanggal) {
+                alert("Pilih nama pemain dan tanggal penilaian terlebih dahulu Coach!");
+                return;
+            }
+
+            btn.innerText = "MENYIMPAN RECORD...";
+            btn.disabled = true;
+
+            const passing = parseInt(document.getElementById("val-passing").value) || 0;
+            const shoting = parseInt(document.getElementById("val-shoting").value) || 0;
+            const dribling = parseInt(document.getElementById("val-dribling").value) || 0;
+            const stamina = parseInt(document.getElementById("val-stamina").value) || 0;
+            const agility = parseInt(document.getElementById("val-agility").value) || 0;
+            const strangt = parseInt(document.getElementById("val-strangt").value) || 0;
+
+            try {
+                // Menggunakan .insert() untuk merekam history baru, bukan mengupdate data lama
+                const { error } = await _supabase
+                    .from('score')
+                    .insert([{
+                        id_users: idUser,
+                        passing: passing,
+                        shoting: shoting,
+                        dribling: dribling,
+                        stamina: stamina,
+                        agility: agility,
+                        strangt: strangt,
+                        tanggal_input: tanggal
+                    }]);
+
+                if (error) throw error;
+
+                alert("Sukses! Record perkembangan nilai baru berhasil ditambahkan.");
+
+            } catch (err) {
+                console.error("Gagal menyimpan rekam jejak:", err.message);
+                alert("Gagal menambahkan record nilai.");
+            } finally {
+                btn.innerText = "Simpan Rekam Penilaian Baru";
+                btn.disabled = false;
+            }
+        }
+
+        function resetFormNilai() {
+            document.getElementById("val-passing").value = "";
+            document.getElementById("val-shoting").value = "";
+            document.getElementById("val-dribling").value = "";
+            document.getElementById("val-stamina").value = "";
+            document.getElementById("val-agility").value = "";
+            document.getElementById("val-strangt").value = "";
+        }
+
+        document.addEventListener("DOMContentLoaded", loadDropdownSiswa);
+    </script>
 </body>
 </html>

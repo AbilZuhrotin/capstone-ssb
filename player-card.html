@@ -9,6 +9,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
         rel="stylesheet">
     <style>
@@ -17,6 +18,7 @@
         }
 
         .fifa-card-red {
+            background: #780000;
             background: linear-gradient(180deg, #1a1a1a 0%, #780000 100%);
             clip-path: polygon(50% 0%, 100% 15%, 100% 85%, 50% 100%, 0% 85%, 0% 15%);
         }
@@ -27,14 +29,12 @@
 
     <header class="bg-[#1d3557] p-6 text-white shadow-lg relative overflow-hidden mb-8">
         <div class="absolute right-[-20px] top-[-20px] opacity-10">
-            <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z" />
-            </svg>
+            <img width="120" height="120" src="https://img.icons8.com/ios-filled/50/football2--v1.png" alt="football2--v1"/>
         </div>
         <div class="max-w-md mx-auto flex items-center gap-4">
             <img src="assets/logo.png" alt="Logo SSB" class="w-12 h-12 rounded-full border-2 border-white/20">
             <div>
-                <h1 class="text-xl font-extrabold tracking-tight">SSB Dashboard</h1>
+                <h1 class="text-xl font-extrabold tracking-tight">SSB Susukan Youth United</h1>
                 <p class="text-xs text-amber-400 font-bold uppercase tracking-widest">Dashboard Player</p>
             </div>
         </div>
@@ -44,48 +44,45 @@
         <h2 class="text-xl font-black text-slate-800 uppercase tracking-tight mb-6">SSB Card</h2>
 
         <div id="fifa-card"
-            class="fifa-card-red w-full max-w-[300px] mx-auto px-8 pt-12 pb-12 text-white shadow-xl mb-6">
+            class="fifa-card-red w-full max-w-[300px] mx-auto px-8 pt-12 pb-12 text-white shadow-xl mb-6 relative">
             <div class="flex justify-between items-start w-full mb-2 px-2 py-4">
                 <div class="text-left">
-                    <!-- DATA SUPABASE: Rating & Posisi -->
-                    <div id="card-rating" class="text-4xl font-black italic leading-none">95</div>
-                    <div id="card-position" class="text-[10px] font-bold text-red-400 uppercase tracking-wider mt-1">FW
-                    </div>
+                    <div id="card-rating" class="text-4xl font-black italic leading-none">0</div>
+                    <div id="card-position" class="text-[10px] font-bold text-red-400 uppercase tracking-wider mt-1">PLAYER</div>
                 </div>
-                <!-- FIX KOTAK U-14: Menggunakan leading-6 dan h-6 agar teks terkunci mati di tengah secara vertikal -->
                 <div id="card-age-group"
                     class="text-[11px] font-black text-white px-2.5 h-6 flex items-center justify-center pb-1 rounded italic tracking-tight text-center">
-                    U-14
+                    -
                 </div>
             </div>
 
-            <div
-                class="w-24 h-24 mx-auto rounded-full bg-slate-800/50 border-2 border-red-500 overflow-hidden mb-3 flex items-center justify-center">
-                <img id="card-avatar" src="assets/default-user.png" class="w-full h-full object-cover hidden">
-                <i id="card-avatar-icon" data-lucide="user" class="w-12 h-12 text-white/40"></i>
+            <div class="w-24 h-24 mx-auto rounded-full bg-slate-800/50 border-2 border-red-500 overflow-hidden mb-3 flex items-center justify-center">
+                <div id="avatar-wrapper" class="w-full h-full flex items-center justify-center">
+                    <i id="card-avatar-icon" data-lucide="user" class="w-12 h-12 text-white/40"></i>
+                </div>
             </div>
 
-            <h3 id="card-name" class="text-lg font-extrabold uppercase italic tracking-tight mb-2">Bagus Prayoga</h3>
+            <h3 id="card-name" class="text-lg font-extrabold uppercase italic tracking-tight mb-2">Memuat...</h3>
             <div class="w-12 h-[2px] bg-red-500 mx-auto mb-4 opacity-60"></div>
 
             <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-xs font-bold px-2">
                 <div class="flex justify-between border-b border-white/10 pb-1">
-                    <span class="opacity-60">Pass</span><span id="stat-pass">90</span>
+                    <span class="opacity-60">Pass</span><span id="stat-pass">0</span>
                 </div>
                 <div class="flex justify-between border-b border-white/10 pb-1">
-                    <span class="opacity-60">Fisik</span><span id="stat-fisik">89</span>
+                    <span class="opacity-60">Fisik</span><span id="stat-fisik">0</span>
                 </div>
                 <div class="flex justify-between border-b border-white/10 pb-1">
-                    <span class="opacity-60">Sho</span><span id="stat-sho">93</span>
+                    <span class="opacity-60">Sho</span><span id="stat-sho">0</span>
                 </div>
                 <div class="flex justify-between border-b border-white/10 pb-1">
-                    <span class="opacity-60">Sta</span><span id="stat-sta">98</span>
+                    <span class="opacity-60">Sta</span><span id="stat-sta">0</span>
                 </div>
                 <div class="flex justify-between border-b border-white/10 pb-1">
-                    <span class="opacity-60">Dri</span><span id="stat-dri">97</span>
+                    <span class="opacity-60">Dri</span><span id="stat-dri">0</span>
                 </div>
                 <div class="flex justify-between border-b border-white/10 pb-1">
-                    <span class="opacity-60">Agi</span><span id="stat-agi">89</span>
+                    <span class="opacity-60">Agi</span><span id="stat-agi">0</span>
                 </div>
             </div>
 
@@ -120,28 +117,127 @@
             </a>
         </div>
     </div>
+    <p class="text-center text-[10px] font-bold text-slate-300 pt-6">SSB Susukan Youth United V1.0</p>
 
     <script src="app.js"></script>
     <script>lucide.createIcons();</script>
     <script>
-        // Logika download dipicu di sini Bil
+        let namaPemainUntukFile = "Player";
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const sessionUser = localStorage.getItem("id_user");
+
+            if (!sessionUser) {
+                alert("Sesi login habis. Silakan login kembali.");
+                window.location.href = "index.html";
+                return;
+            }
+
+            try {
+                // FIX: Menarik data score secara keseluruhan untuk diurutkan manual berdasarkan tanggal terbaru di JS
+                const { data: siswa, error } = await _supabase
+                    .from('users')
+                    .select(`
+                        nama,
+                        bio_player (
+                            kelas,
+                            foto
+                        ),
+                        score!id_users (
+                            passing,
+                            strangt,
+                            shoting,
+                            stamina,
+                            dribling,
+                            agility,
+                            tgl_penilaiaan
+                        )
+                    `)
+                    .eq('id_user', sessionUser)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (siswa) {
+                    document.getElementById("card-name").innerText = siswa.nama;
+                    namaPemainUntukFile = siswa.nama.replace(/\s+/g, '_');
+
+                    const bio = siswa.bio_player && siswa.bio_player.length > 0 ? siswa.bio_player[0] : null;
+                    if (bio) {
+                        document.getElementById("card-age-group").innerText = bio.kelas ? `U-${bio.kelas}` : '-';
+                        
+                        if (bio.foto) {
+                            const img = new Image();
+                            img.src = bio.foto;
+                            img.crossOrigin = "anonymous";
+                            img.className = "w-full h-full object-cover";
+                            
+                            const wrapper = document.getElementById("avatar-wrapper");
+                            wrapper.innerHTML = "";
+                            wrapper.appendChild(img);
+                        }
+                    }
+
+                    // FIX URUTAN TANGGAL: Mengambil array list skor lalu disortir agar index [0] selalu rekam data terbaru
+                    if (siswa.score && siswa.score.length > 0) {
+                        // Urutkan riwayat nilai siswa dari yang paling baru ke paling lama
+                        siswa.score.sort((a, b) => new Date(b.tgl_penilaiaan) - new Date(a.tgl_penilaiaan));
+                        
+                        // Ambil index ke-0 (paling baru, yaitu data tanggal 24 Juni baris atas milikmu)
+                        const sc = siswa.score[0];
+
+                        const pass = sc.passing ?? 0;
+                        const fisik = sc.strangt ?? 0;
+                        const sho = sc.shoting ?? 0;
+                        const sta = sc.stamina ?? 0;
+                        const dri = sc.dribling ?? 0;
+                        const agi = sc.agility ?? 0;
+
+                        document.getElementById("stat-pass").innerText = pass;
+                        document.getElementById("stat-fisik").innerText = fisik;
+                        document.getElementById("stat-sho").innerText = sho;
+                        document.getElementById("stat-sta").innerText = sta;
+                        document.getElementById("stat-dri").innerText = dri;
+                        document.getElementById("stat-agi").innerText = agi;
+
+                        const totalSkor = pass + fisik + sho + sta + dri + agi;
+                        const ovrRating = Math.round(totalSkor / 6);
+                        document.getElementById("card-rating").innerText = ovrRating;
+                    }
+                }
+
+            } catch (err) {
+                console.error("Gagal memuat data kartu pemain:", err.message);
+            }
+        });
+
         document.getElementById('download-btn').addEventListener('click', function () {
             const card = document.getElementById('fifa-card');
-            this.innerText = "Downloading...";
+            const tombol = this;
+            tombol.innerText = "Downloading...";
+            tombol.disabled = true;
 
-            html2canvas(card, {
-                useCORS: true,
-                backgroundColor: null,
-                scale: 3
-            }).then(canvas => {
-                const link = document.createElement('a');
-                link.download = 'SSB_Card_Bagus_Prayoga.png';
-                link.href = canvas.toDataURL('image/png');
-                link.click();
+            setTimeout(() => {
+                html2canvas(card, {
+                    useCORS: true,
+                    backgroundColor: null,
+                    scale: 3
+                }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = `SSB_Card_${namaPemainUntukFile}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
 
-                this.innerHTML = '<i data-lucide="download" class="w-4 h-4"></i> Download SSB Card';
-                lucide.createIcons();
-            });
+                    tombol.innerHTML = '<i data-lucide="download" class="w-4 h-4"></i> Download SSB Card';
+                    tombol.disabled = false;
+                    lucide.createIcons();
+                }).catch(err => {
+                    console.error("Gagal mendownload kartu:", err);
+                    tombol.innerHTML = '<i data-lucide="download" class="w-4 h-4"></i> Download SSB Card';
+                    tombol.disabled = false;
+                    lucide.createIcons();
+                });
+            }, 200);
         });
     </script>
 </body>

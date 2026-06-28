@@ -10,76 +10,87 @@
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.10.2/dist/full.min.css" rel="stylesheet" type="text/css" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
 </head>
 
 <body class="bg-gradient-to-br from-[#1d3557] to-[#d00000] min-h-screen flex items-center justify-center p-4">
   <div class="bg-white p-12 rounded-[3rem] shadow-2xl w-full max-w-md border border-white/20">
     <div class="text-center mb-8">
       <div class="inline-block p-1 bg-white rounded-full border-2 border-red-500 mb-4 shadow-md">
-         <img src="assets/logo.jpg" class="w-20 h-20 mx-auto rounded-full object-cover">
+         <img src="assets/logo.png" class="w-20 h-20 mx-auto rounded-full object-cover">
       </div>
       <h1 class="text-3xl font-black text-slate-800 tracking-tight leading-none">SSB Dashboard</h1>
       <p class="text-xs text-slate-400 font-semibold mt-2">Login Akun SSB U-14</p>
     </div>
 
     <div class="space-y-4">
-      <!-- 1. USERNAME -->
       <div class="form-control relative">
-        <input type="text" id="user" placeholder="Username" class="input input-bordered w-full bg-slate-50 border-slate-200 focus:border-red-600 rounded-2xl pl-12 font-medium transition-all">
+        <input type="text" id="user" placeholder="Nama Lengkap" class="input input-bordered w-full bg-slate-50 border-slate-200 focus:border-red-600 rounded-2xl pl-12 font-medium transition-all">
         <i data-lucide="user" class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-300"></i>
       </div>
 
-      <!-- 2. PASSWORD -->
       <div class="form-control relative">
         <input type="password" id="pass" placeholder="Password" class="input input-bordered w-full bg-slate-50 border-slate-200 focus:border-red-600 rounded-2xl pl-12 font-medium transition-all">
         <i data-lucide="lock" class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-300"></i>
       </div>
       
-      <!-- 3. ROLE SELECTION -->
-      <div class="form-control relative">
-        <select id="role" class="select select-bordered w-full bg-slate-50 border-slate-200 rounded-2xl pl-12 font-bold focus:border-red-600 transition-all">
-          <option value="pelatih">Coach</option>
-          <option value="siswa">Player</option>
-        </select>
-        <i data-lucide="shield-check" class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-300"></i>
-      </div>
-
       <button onclick="login()" class="btn bg-[#d00000] hover:bg-red-700 border-none text-white w-full h-14 rounded-2xl font-bold shadow-lg mt-4 shadow-red-200 transition-all active:scale-95">
         Login
       </button>
 
-      <p class="text-center text-[10px] font-bold text-slate-300 pt-6">SSB Dashboard V0.1</p>
+      <p class="text-center text-[10px] font-bold text-slate-300 pt-6">SSB Susukan Youth United V1.0</p>
     </div>
   </div>
 
   <script src="app.js"></script>
   <script>
-      // Mengaktifkan icon Lucide
       lucide.createIcons();
 
-      // LOGIC LOGIN FIXED REDIRECT
-      function login() {
-          const roleSelected = document.getElementById('role').value;
-          const usernameInput = document.getElementById('user').value.trim();
-          const passwordInput = document.getElementById('pass').value.trim();
+      // LOGIKA UTAMA LOGIN DINAMIS SUPABASE
+      async function login() {
+          const namaInput = document.getElementById("user").value.trim();
+          const passInput = document.getElementById("pass").value.trim();
 
-          // Validasi input kosong
-          if (usernameInput === "" || passwordInput === "") {
-              alert("Username dan Password harus diisi ya!");
+          if (!namaInput || !passInput) {
+              alert("Nama lengkap dan password wajib diisi ya!");
               return;
           }
 
-          // Percabangan lempar halaman
-          if (roleSelected === "siswa") {
-              // Memaksa lurus masuk ke profile.html
-              window.location.href = "profile.html";
-          } else if (roleSelected === "pelatih") {
-              // Terusin ke dashboard pelatih
-              window.location.href = "dashboard.html";
+          try {
+              // Cari user berdasarkan Nama dan Password di tabel users
+              const { data: user, error } = await _supabase
+                  .from('users')
+                  .select('id_user, nama, role')
+                  .eq('nama', namaInput)
+                  .eq('password', passInput)
+                  .maybeSingle();
+
+              if (error) throw error;
+
+              if (user) {
+                  // KUNCI SUKSES: Amankan identitas user ke memori lokal browser
+                  localStorage.setItem("id_user", user.id_user);
+                  localStorage.setItem("role", user.role);
+
+                  alert(`Login Berhasil!\nSelamat Datang, ${user.nama}`);
+
+                  // Alihkan halaman berdasarkan role akun
+                  if (user.role === 'coach') {
+                      window.location.href = "dashboard.html"; // Dashboard Pelatih
+                  } else {
+                      window.location.href = "profile.html"; // Langsung ke Profil Pemain
+                  }
+              } else {
+                  alert("Login Gagal! Nama Lengkap atau Password salah.");
+              }
+
+          } catch (err) {
+              console.error("Eror Login:", err.message);
+              alert("Terjadi masalah jaringan saat mencoba login.");
           }
       }
   </script>
 </body>
-
 </html>

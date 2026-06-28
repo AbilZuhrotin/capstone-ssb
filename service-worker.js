@@ -1,13 +1,17 @@
 const cacheName = "ssb-v1";
 const assets = [
-  "/", 
-  "/index.html", 
-  "/dashboard.html", 
-  "/player.html", 
-  "/leaderboard.html", 
-  "/input.html", 
-  "/style.css", 
-  "/app.js", 
+  "/",
+  "/index.html",
+  "/dashboard.html",
+  "/administrasi.html",
+  "/absen.html",
+  "/input.html",
+  "/leaderboard-coach.html",
+  "/leaderboard.html",
+  "/profile.html",
+  "/app.js",
+  "/style.css",
+  "/assets/logo.png",
   "/assets/logo.jpg"
 ];
 

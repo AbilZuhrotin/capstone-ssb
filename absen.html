@@ -3,90 +3,422 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kamera Scanner - SSB</title>
+    <title>Kamera Scanner & Absensi - SSB</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SDK Supabase & HTML5 QR Code Scanner -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://unpkg.com/html5-qrcode"></script>
-</head>
-<body class="bg-slate-50 min-h-screen pb-12 font-['Plus_Jakarta_Sans']">
+    
+    <!-- Library Cetak PDF Resmi -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
 
-    <header class="bg-[#cc0000] p-6 text-white shadow-lg text-center mb-6">
-        <h1 class="text-xl font-extrabold">SSB Dashboard</h1>
-        <p class="text-xs text-amber-400 font-bold uppercase">Dashboard Coach</p>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-12">
+
+    <header class="bg-[#cc0000] p-6 text-white shadow-lg relative overflow-hidden mb-6">
+        <div class="absolute right-[-20px] top-[-20px] opacity-10">
+            <img width="120" height="120" src="https://img.icons8.com/ios-filled/50/football2--v1.png" alt="football2--v1"/>
+        </div>
+        <div class="max-w-md mx-auto flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full border-2 border-white/30 bg-white flex items-center justify-center overflow-hidden">
+                <img src="assets/logo.png" class="w-full h-full object-cover">
+            </div>
+            <div>
+                <h1 class="text-xl font-extrabold tracking-tight">SSB Susukan Youth United</h1>
+                <p class="text-xs text-amber-400 font-bold uppercase tracking-widest">Dashboard <span class="text-white">Coach</span></p>
+            </div>
+        </div>
     </header>
 
     <main class="max-w-md mx-auto px-6">
         <div class="flex items-center gap-4 mb-6">
             <a href="dashboard.html" class="w-10 h-10 rounded-full bg-white border flex items-center justify-center shadow-sm active:scale-95 transition-all">
-                <i data-lucide="arrow-left" class="text-slate-700 w-5 h-5"></i>
+                <i data-lucide="chevron-left" class="w-5 h-5 text-slate-700"></i>
             </a>
-            <h2 class="text-xl font-black text-slate-800">KAMERA SCANNER</h2>
+            <h2 class="text-xl font-black text-slate-800">ABSENSI LIVE U-14</h2>
         </div>
 
+        <!-- Scanner View -->
         <div class="bg-white p-4 rounded-[2rem] shadow-sm border text-center mb-6">
             <div class="w-full aspect-square bg-slate-900 rounded-2xl overflow-hidden border relative">
                 <div id="preview-kamera" class="w-full h-full"></div>
             </div>
-            
             <button onclick="startKameraManual()" class="mt-4 bg-[#cc0000] text-white text-xs font-bold py-2.5 px-5 rounded-xl shadow-sm active:scale-95 transition-all">
                 Nyalakan Kamera
             </button>
-            <p class="text-[10px] font-bold text-slate-400 mt-3 uppercase tracking-wider">Klik tombol di atas jika kamera belum aktif</p>
         </div>
 
-        <div class="bg-white p-5 rounded-[2rem] shadow-sm border">
-            <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">Siswa Hadir Hari Ini</h3>
-            <div id="log-list" class="text-xs font-bold text-slate-600 space-y-2">
-                <p id="no-data" class="text-slate-400 italic">Belum ada siswa yang di-scan</p>
+        <!-- PANEL INPUT PILIHAN TANGGAL UNTUK DOWNLOAD ABSEN -->
+        <div class="bg-white p-5 rounded-[2rem] shadow-sm border mb-6">
+            <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">Cetak Rekap Absen</h3>
+            <div class="flex items-center gap-3">
+                <div class="flex-1">
+                    <input type="date" id="pilih-tanggal-cetak" class="w-full bg-slate-50 border text-xs font-bold p-3 rounded-xl text-slate-700 outline-none focus:border-red-500">
+                </div>
+                <button onclick="cetakPDFPerHari()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-3.5 px-4 rounded-xl shadow-sm active:scale-95 transition-all">
+                    <i data-lucide="download" class="w-4 h-4"></i> Cetak PDF
+                </button>
             </div>
+        </div>
+
+        <!-- Daftar Absensi Seluruh Siswa -->
+        <div class="bg-white p-5 rounded-[2rem] shadow-sm border mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest">Daftar Kehadiran Hari Ini</h3>
+            </div>
+            
+            <div id="log-list" class="text-xs font-bold text-slate-600 space-y-3 mb-6">
+                <p class="text-slate-400 italic text-center p-4">Memuat data siswa...</p>
+            </div>
+
+            <button id="btn-simpan-absen" onclick="simpanAbsensiKeDatabase()" class="w-full bg-[#cc0000] text-white font-bold py-4 rounded-2xl shadow-md text-xs uppercase tracking-wider active:scale-95 transition-all">
+                Simpan Absensi Hari Ini
+            </button>
         </div>
     </main>
 
+    <script src="app.js"></script>
     <script>
         lucide.createIcons();
 
-        // 1. Inisialisasi engine kamera pasif (Murni Video)
         const html5Qrcode = new Html5Qrcode("preview-kamera");
         
-        // 2. Jika QR Code berhasil terbaca
-        function onScanSuccess(decodedText) {
-            alert(`Absen Berhasil!\nSiswa ID: ${decodedText}`);
-            
-            const noDataText = document.getElementById("no-data");
-            if(noDataText) noDataText.remove();
+        const d = new Date();
+        const tglHariIni = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
-            const waktu = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('pilih-tanggal-cetak').value = tglHariIni;
+
+        let dataAbsenLokal = [];
+
+        async function loadDaftarAbsensi() {
             const logList = document.getElementById("log-list");
-            
-            const itemBaru = `
-                <div class="p-3 bg-emerald-50 text-emerald-700 rounded-xl flex justify-between items-center border border-emerald-100">
-                    <div>
-                        <span class="block font-black text-slate-700">ID Siswa: ${decodedText}</span>
-                        <span class="text-[10px] text-emerald-600 uppercase font-bold">Hadir Masuk</span>
-                    </div>
-                    <span class="bg-white px-2 py-1 rounded-md shadow-sm text-[10px] text-slate-500">${waktu} WIB</span>
-                </div>
-            `;
-            logList.insertAdjacentHTML('afterbegin', itemBaru);
+            try {
+                const { data: listSiswa, error: errSiswa } = await _supabase
+                    .from('users')
+                    .select('id_user, nama, role, bio_player(status, kelas)')
+                    .eq('role', 'player');
+
+                if (errSiswa) throw errSiswa;
+
+                const { data: listAbsen, error: errAbsen } = await _supabase
+                    .from('absen')
+                    .select('id_absen, id_users, status, waktu_absen')
+                    .gte('waktu_absen', tglHariIni + 'T00:00:00')
+                    .lte('waktu_absen', tglHariIni + 'T23:59:59');
+
+                if (errAbsen) throw errAbsen;
+
+                let absenMap = {};
+                listAbsen.forEach(a => {
+                    absenMap[a.id_users] = { id_absen: a.id_absen, status: a.status, waktu_absen: a.waktu_absen };
+                });
+
+                // Cek apakah ada data draf simpanan lama yang belum disubmit di browser ini
+                let drafLokal = localStorage.getItem(`draf_absen_${tglHariIni}`);
+                drafLokal = drafLokal ? JSON.parse(drafLokal) : {};
+
+                logList.innerHTML = ""; 
+                dataAbsenLokal = []; 
+
+                listSiswa.forEach(siswa => {
+                    const bio = siswa.bio_player && siswa.bio_player[0] ? siswa.bio_player[0] : null;
+                    
+                    if (bio && bio.kelas === 14 && bio.status === 'aktif') {
+                        const dataAbsen = absenMap[siswa.id_user];
+                        
+                        // AMBIL DARI MEMORI LOKAL BROWSER JIKA ADA DRAF BELUM DISIMPAN
+                        let statusReal = drafLokal[siswa.id_user] ? drafLokal[siswa.id_user].status : (dataAbsen ? dataAbsen.status : 'alfa');
+                        let waktuReal = drafLokal[siswa.id_user] ? drafLokal[siswa.id_user].waktu : (dataAbsen ? dataAbsen.waktu_absen : null);
+                        const idAbsenReal = dataAbsen ? dataAbsen.id_absen : null;
+
+                        dataAbsenLokal.push({
+                            id_user: siswa.id_user,
+                            id_absen: idAbsenReal,
+                            nama: siswa.nama,
+                            status: statusReal,
+                            waktu: waktuReal
+                        });
+
+                        renderRowSiswa(siswa.id_user, siswa.nama, statusReal, waktuReal);
+                    }
+                });
+
+            } catch (err) {
+                console.error(err.message);
+                logList.innerHTML = `<p class="text-red-500 text-center p-4">Gagal memuat data absensi.</p>`;
+            }
         }
 
-        // 3. Fungsi utama menyalakan kamera hardware hp/laptop
+        async function onScanSuccess(decodedText) {
+            const idSiswa = decodedText.trim();
+
+            try {
+                html5Qrcode.pause();
+                const siswa = dataAbsenLokal.find(s => s.id_user === idSiswa);
+                
+                if (!siswa) {
+                    alert("ID Siswa tidak terdaftar di kelas U-14.");
+                    html5Qrcode.resume();
+                    return;
+                }
+
+                if (siswa.status === 'hadir') {
+                    alert(`${siswa.nama} sudah di-scan masuk.`);
+                    html5Qrcode.resume();
+                    return;
+                }
+
+                siswa.status = 'hadir';
+                
+                const sekarang = new Date();
+                const jamMenitSkrg = String(sekarang.getHours()).padStart(2, '0') + ':' + String(sekarang.getMinutes()).padStart(2, '0') + ':00';
+                siswa.waktu = tglHariIni + 'T' + jamMenitSkrg;
+
+                // SIMPAN STATUS SCAN BARU KE STORAGE LOCAL BIAR AMAN KALO PINDAH MENU
+                simpanDrafLokalKeMemory();
+
+                updateVisualKomponen(idSiswa, 'hadir', siswa.waktu);
+                alert(`Scan sukses! ${siswa.nama} ditandai Hadir.`);
+
+            } catch (err) {
+                console.error(err);
+            } finally {
+                html5Qrcode.resume();
+            }
+        }
+
+        function renderRowSiswa(idUser, nama, status, waktu) {
+            const logList = document.getElementById("log-list");
+            
+            let badgeColorClass = "bg-red-50 text-red-700 border-red-100";
+            if (status === 'hadir') badgeColorClass = "bg-emerald-50 text-emerald-700 border-emerald-100";
+            if (status === 'sakit') badgeColorClass = "bg-amber-50 text-amber-700 border-amber-100";
+            if (status === 'izin') badgeColorClass = "bg-blue-50 text-blue-700 border-blue-100";
+
+            let jamMenit = 'Tidak Hadir (Alfa)';
+            if (waktu) {
+                const parts = waktu.split('T');
+                if (parts[1]) jamMenit = parts[1].substring(0, 5) + ' WIB';
+            }
+
+            const itemHtml = `
+                <div class="p-3 bg-white rounded-2xl flex justify-between items-center border border-slate-100 shadow-sm">
+                    <div>
+                        <span class="block font-black text-slate-800 text-sm">${nama}</span>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span id="badge-${idUser}" class="px-1.5 py-0.5 rounded-md border text-[9px] font-extrabold uppercase ${badgeColorClass}">${status}</span>
+                            <span id="time-${idUser}" class="text-[10px] text-slate-400 font-bold">${jamMenit}</span>
+                        </div>
+                    </div>
+                    
+                    <select id="select-${idUser}" onchange="gantiStatusLokal('${idUser}', this.value)" class="bg-slate-50 border text-[11px] font-bold py-1 px-1.5 rounded-xl text-slate-600 outline-none cursor-pointer">
+                        <option value="alfa" ${status === 'alfa' ? 'selected' : ''}>Alfa</option>
+                        <option value="hadir" ${status === 'hadir' ? 'selected' : ''}>Hadir</option>
+                        <option value="sakit" ${status === 'sakit' ? 'selected' : ''}>Sakit</option>
+                        <option value="izin" ${status === 'izin' ? 'selected' : ''}>Izin</option>
+                    </select>
+                </div>
+            `;
+            logList.insertAdjacentHTML('beforeend', itemHtml);
+        }
+
+        function gantiStatusLokal(idUser, statusBaru) {
+            const siswa = dataAbsenLokal.find(s => s.id_user === idUser);
+            if (!siswa) return;
+
+            siswa.status = statusBaru;
+
+            if (statusBaru === 'alfa') {
+                siswa.waktu = null;
+                updateVisualKomponen(idUser, 'alfa', null);
+            } else {
+                const sekarang = new Date();
+                const jamMenitSkrg = String(sekarang.getHours()).padStart(2, '0') + ':' + String(sekarang.getMinutes()).padStart(2, '0') + ':00';
+                siswa.waktu = tglHariIni + 'T' + jamMenitSkrg;
+                updateVisualKomponen(idUser, statusBaru, siswa.waktu);
+            }
+
+            // SETIAP DROPDOWN DIGANTI LANGSUNG BACKUP KE MEMORY BROWSER
+            simpanDrafLokalKeMemory();
+        }
+
+        // Fungsi pembantu mengonversi array lokal ke JSON Web Storage
+        function simpanDrafLokalKeMemory() {
+            let backupObj = {};
+            dataAbsenLokal.forEach(s => {
+                backupObj[s.id_user] = { status: s.status, waktu: s.waktu };
+            });
+            localStorage.setItem(`draf_absen_${tglHariIni}`, JSON.stringify(backupObj));
+        }
+
+        async function simpanAbsensiKeDatabase() {
+            const btn = document.getElementById("btn-simpan-absen");
+            btn.innerText = "PROSES MENYIMPAN...";
+            btn.disabled = true;
+
+            try {
+                for (let siswa of dataAbsenLokal) {
+                    if (siswa.status === 'alfa') {
+                        if (siswa.id_absen) {
+                            await _supabase.from('absen').delete().eq('id_absen', siswa.id_absen);
+                        }
+                    } 
+                    else {
+                        if (siswa.id_absen) {
+                            await _supabase.from('absen').update({ status: siswa.status }).eq('id_absen', siswa.id_absen);
+                        } else {
+                            await _supabase.from('absen').insert([{ id_users: siswa.id_user, status: siswa.status }]);
+                        }
+                    }
+                }
+
+                // BERSIHKAN MEMORI BROWSER JIKA SUDAH BERHASIL SUBMIT PERMANEN
+                localStorage.removeItem(`draf_absen_${tglHariIni}`);
+
+                alert("Sukses! Absensi kategori U-14 hari ini berhasil disimpan permanen.");
+                loadDaftarAbsensi(); 
+
+            } catch (err) {
+                console.error(err);
+                alert("Gagal menyimpan absensi ke database cloud.");
+            } finally {
+                btn.innerText = "Simpan Absensi Hari Ini";
+                btn.disabled = false;
+            }
+        }
+
+        function updateVisualKomponen(idUser, status, waktu) {
+            const badge = document.getElementById(`badge-${idUser}`);
+            const timeSpan = document.getElementById(`time-${idUser}`);
+            const selectDom = document.getElementById(`select-${idUser}`);
+
+            selectDom.value = status;
+            badge.innerText = status.toUpperCase();
+            badge.className = "px-1.5 py-0.5 rounded-md border text-[9px] font-extrabold uppercase ";
+
+            let jamMenit = 'Tidak Hadir (Alfa)';
+            if (waktu) {
+                const parts = waktu.split('T');
+                jamMenit = parts[1] ? parts[1].substring(0, 5) + ' WIB' : waktu.substring(0, 5) + ' WIB';
+            }
+
+            if (status === 'hadir') {
+                badge.className += "bg-emerald-50 text-emerald-700 border-emerald-100";
+                timeSpan.innerText = jamMenit;
+            } else if (status === 'sakit') {
+                badge.className += "bg-amber-50 text-amber-700 border-amber-100";
+                timeSpan.innerText = jamMenit;
+            } else if (status === 'izin') {
+                badge.className += "bg-blue-50 text-blue-700 border-blue-100";
+                timeSpan.innerText = jamMenit;
+            } else {
+                badge.className += "bg-red-50 text-red-700 border-red-100";
+                timeSpan.innerText = "Tidak Hadir (Alfa)";
+            }
+        }
+
+        async function cetakPDFPerHari() {
+            const tanggalPilihan = document.getElementById("pilih-tanggal-cetak").value;
+
+            if (!tanggalPilihan) {
+                alert("Silakan pilih tanggal cetak terlebih dahulu Coach!");
+                return;
+            }
+
+            try {
+                const { data: listSiswa, error: errSiswa } = await _supabase
+                    .from('users')
+                    .select('id_user, nama, role, bio_player(status, kelas)')
+                    .eq('role', 'player');
+
+                if (errSiswa) throw errSiswa;
+
+                const { data: listAbsen, error: errAbsen } = await _supabase
+                    .from('absen')
+                    .select('id_users, status, waktu_absen')
+                    .gte('waktu_absen', tanggalPilihan + 'T00:00:00')
+                    .lte('waktu_absen', tanggalPilihan + 'T23:59:59');
+
+                if (errAbsen) throw errAbsen;
+
+                let mapAbsenPilihan = {};
+                listAbsen.forEach(a => {
+                    mapAbsenPilihan[a.id_users] = { status: a.status, waktu_absen: a.waktu_absen };
+                });
+
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                doc.setFont("Helvetica", "bold");
+                doc.setFontSize(16);
+                doc.text("LAPORAN REKAP ABSENSI HARIAN SISWA", 14, 20);
+                
+                doc.setFontSize(11);
+                doc.setFont("Helvetica", "normal");
+                doc.text(`Kategori Kelompok: SSB U-14`, 14, 28);
+                doc.text(`Tanggal Latihan   : ${tanggalPilihan}`, 14, 34);
+                
+                const rows = [];
+                let counter = 1;
+
+                listSiswa.forEach(siswa => {
+                    const bio = siswa.bio_player && siswa.bio_player[0] ? siswa.bio_player[0] : null;
+                    
+                    if (bio && bio.kelas === 14 && bio.status === 'aktif') {
+                        const dataAbsen = mapAbsenPilihan[siswa.id_user];
+                        const statusFinal = dataAbsen ? dataAbsen.status.toUpperCase() : 'ALFA';
+                        
+                        let jamFinal = '-';
+                        if (dataAbsen && dataAbsen.waktu_absen) {
+                            const parts = dataAbsen.waktu_absen.split('T');
+                            if (parts[1]) jamFinal = parts[1].substring(0, 5) + ' WIB';
+                        }
+
+                        rows.push([
+                            counter++,
+                            siswa.nama,
+                            statusFinal,
+                            jamFinal
+                        ]);
+                    }
+                });
+
+                doc.autoTable({
+                    startY: 42,
+                    head: [['No', 'Nama Pemain', 'Status Kehadiran', 'Jam Scan']],
+                    body: rows,
+                    headStyles: { fillColor: [204, 0, 0], fontStyle: 'bold' },
+                    theme: 'striped',
+                    styles: { font: 'Helvetica', fontSize: 10 }
+                });
+
+                doc.save(`Rekap_Absen_U14_${tanggalPilihan}.pdf`);
+
+            } catch (err) {
+                console.error(err);
+                alert("Gagal memuat atau mencetak data rekap absensi.");
+            }
+        }
+
         function startKameraManual() {
             const config = { fps: 10, qrbox: 220 };
-            
-            // Coba tembak kamera belakang (environment) dahulu
             html5Qrcode.start({ facingMode: "environment" }, config, onScanSuccess)
             .catch(err => {
-                // Jika gagal/di laptop, fallback tembak kamera depan (user)
                 html5Qrcode.start({ facingMode: "user" }, config, onScanSuccess)
                 .catch(err2 => {
-                    alert("Gagal mengakses kamera. Pastikan browser sudah diberi izin/permission kamera ya!");
+                    console.error("Akses kamera ditolak.");
                 });
             });
         }
 
-        // Auto-start saat halaman pertama kali dimuat
-        window.addEventListener('DOMContentLoaded', startKameraManual);
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDaftarAbsensi();
+            startKameraManual();
+        });
     </script>
 </body>
 </html>

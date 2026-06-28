@@ -1,156 +1,386 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administrasi Akun - SSB</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
 </head>
-<body class="bg-slate-50 min-h-screen pb-12 font-['Plus_Jakarta_Sans'] relative">
 
-    <header class="bg-[#cc0000] p-6 text-white shadow-lg text-center mb-6">
-        <h1 class="text-xl font-extrabold">SSB Dashboard</h1>
-        <p class="text-xs text-amber-400 font-bold uppercase">Dashboard Coach</p>
+<body class="bg-slate-50 min-h-screen pb-12 relative">
+
+    <header class="bg-[#cc0000] p-6 text-white shadow-lg relative overflow-hidden mb-6">
+        <div class="absolute right-[-20px] top-[-20px] opacity-10">
+            <img width="120" height="120" src="https://img.icons8.com/ios-filled/50/football2--v1.png" alt="football2--v1"/>
+        </div>
+        <div class="max-w-md mx-auto flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full border-2 border-white/30 bg-white flex items-center justify-center overflow-hidden">
+                <img src="assets/logo.png" class="w-full h-full object-cover">
+            </div>
+            <div>
+                <h1 class="text-xl font-extrabold tracking-tight">SSB Susukan Youth United</h1>
+                <p class="text-xs text-amber-400 font-bold uppercase tracking-widest">Dashboard <span class="text-white">Coach</span></p>
+            </div>
+        </div>
     </header>
 
     <main class="max-w-md mx-auto px-6">
         <div class="flex items-center gap-4 mb-6">
-            <a href="dashboard.html" class="w-10 h-10 rounded-full bg-white border flex items-center justify-center shadow-sm">
-                <i data-lucide="arrow-left" class="text-slate-700 w-5 h-5"></i>
+            <a href="dashboard.html"
+                class="w-10 h-10 rounded-full bg-white border flex items-center justify-center shadow-sm">
+                <i data-lucide="chevron-left" class="w-5 h-5 text-slate-700"></i>
             </a>
             <h2 class="text-xl font-black text-slate-800">ADMINISTRASI AKUN</h2>
         </div>
 
-        <div class="grid grid-cols-2 gap-4 mb-6">
-            <button onclick="alert('Buka Form Tambah Akun Baru')" class="p-4 bg-white border rounded-2xl text-center active:scale-95 transition-all flex flex-col items-center justify-center gap-1 shadow-sm">
-                <i data-lucide="user-plus" class="text-blue-600 w-5 h-5"></i>
-                <span class="text-xs font-bold text-slate-700">Tambah Akun</span>
-            </button>
-            <button onclick="alert('Menampilkan Daftar Siswa yang Sudah Lulus')" class="p-4 bg-white border rounded-2xl text-center active:scale-95 transition-all flex flex-col items-center justify-center gap-1 shadow-sm">
-                <i data-lucide="graduation-cap" class="text-emerald-600 w-5 h-5"></i>
-                <span class="text-xs font-bold text-slate-700">View Lulus</span>
-            </button>
-        </div>
-
-        <div class="mb-4">
-            <label class="block text-xs font-bold text-slate-400 uppercase mb-1.5 ml-1">Pilih Kelas</label>
-            <select id="kelas-select" onchange="cekKelas(this.value)" class="w-full bg-white border border-slate-200 p-4 rounded-2xl font-bold text-slate-700 shadow-sm outline-none">
-                <option value="u14">U-14</option>
-                <option value="u12">U-12</option>
-                <option value="u10">U-10</option>
-            </select>
-        </div>
-
         <div class="mb-6">
-            <button id="btn-massal" onclick="prosesMassal()" class="w-full bg-slate-800 text-white font-bold py-3.5 rounded-2xl shadow-sm text-xs uppercase tracking-wider active:scale-95 transition-all">
-                Kelulusan Massal Kategori U-14
+            <button onclick="bukaModalTambah()"
+                class="w-full p-4 bg-white border-2 border-dashed border-slate-300 rounded-2xl text-center active:scale-95 transition-all flex items-center justify-center gap-2 shadow-sm text-slate-600 hover:border-red-500 hover:text-red-500">
+                <i data-lucide="user-plus" class="w-5 h-5"></i>
+                <span class="text-xs font-bold">Tambah Akun Baru (Coach / Player)</span>
             </button>
         </div>
 
-        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 ml-1">Daftar Akun Siswa</h3>
-        <div class="space-y-3">
-            
-            <div class="bg-white p-4 rounded-3xl border shadow-sm flex justify-between items-center">
-                <div>
-                    <h4 id="nama-player-001" class="font-black text-slate-800 text-sm">Bagus Prayoga</h4>
-                    <p class="text-[10px] text-slate-400 font-bold">ID: 001 • <span id="status-badge" class="text-emerald-600">Aktif</span></p>
-                </div>
-                
-                <select id="aksi-manual-select" onchange="kelolaManual(this.value, 'Bagus Prayoga')" class="bg-slate-50 border text-xs font-bold py-1.5 px-2 rounded-xl text-slate-600 outline-none">
-                    <option value="">Kelola</option>
-                    <option value="pindah">Pindah Kelas</option>
-                    <option value="nonaktif">Nonaktifkan</option>
-                    <option value="aktif">Aktifkan</option>
-                </select>
-            </div>
+        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 ml-1">Daftar Akun Siswa U-14</h3>
 
+        <div id="player-list-container" class="space-y-3 mb-6">
+            <p class="text-xs text-slate-400 font-medium p-4 text-center">Memuat data siswa...</p>
+        </div>
+
+        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 ml-1 pt-4">Daftar Akun Coach / Pelatih</h3>
+
+        <div id="coach-list-container" class="space-y-3">
+            <p class="text-xs text-slate-400 font-medium p-4 text-center">Memuat data coach...</p>
         </div>
     </main>
 
-    <div id="modal-pindah" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-6 hidden">
-        <div class="bg-white rounded-[2rem] p-6 w-full max-w-sm shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-            <h3 class="text-base font-black text-slate-800 mb-1">Pindah Kelas Manual</h3>
-            <p id="modal-desc" class="text-xs text-slate-400 mb-4 font-medium">Memindahkan siswa Bagus Prayoga</p>
-            
-            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Pilih Kelas Baru</label>
-            <select id="kelas-tujuan-select" class="w-full bg-slate-50 border p-3 rounded-xl font-bold text-slate-700 text-xs mb-5 outline-none">
-                <option value="U-14">U-14</option>
-                <option value="U-12">U-12</option>
-                <option value="U-10">U-10</option>
-            </select>
+    <div id="modal-tambah" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-[2rem] p-6 w-full max-w-sm shadow-2xl max-h-[85vh] flex flex-col">
 
-            <div class="flex gap-3">
-                <button onclick="tutupModal()" class="flex-1 bg-slate-100 text-slate-600 font-bold py-3 rounded-xl text-xs active:scale-95 transition-all">
+            <div class="flex-shrink-0 mb-4">
+                <h3 class="text-base font-black text-slate-800 flex items-center gap-2">
+                    <i data-lucide="user-plus" class="text-red-600 w-5 h-5"></i> Tambah Akun Baru
+                </h3>
+            </div>
+
+            <div class="flex-grow overflow-y-auto pr-1 space-y-4 mb-6">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Role Akses</label>
+                    <select id="reg-role" onchange="toggleFormPlayer(this.value)"
+                        class="w-full bg-slate-50 border p-3 rounded-xl font-bold text-slate-700 text-xs outline-none focus:border-red-500">
+                        <option value="player">Player (Siswa)</option>
+                        <option value="coach">Coach (Pelatih)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Nama Lengkap</label>
+                    <input type="text" id="reg-nama" placeholder="Contoh: Bagus Prayoga"
+                        class="w-full bg-slate-50 border p-3 rounded-xl font-medium text-xs outline-none focus:border-red-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Password</label>
+                    <input type="password" id="reg-pass" placeholder="Minimal 6 karakter"
+                        class="w-full bg-slate-50 border p-3 rounded-xl font-medium text-xs outline-none focus:border-red-500">
+                </div>
+
+                <div id="form-khusus-player" class="space-y-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">No. HP Orang
+                            Tua</label>
+                        <input type="text" id="reg-hp" placeholder="Contoh: 0852xxxxxxxx"
+                            class="w-full bg-slate-50 border p-3 rounded-xl font-medium text-xs outline-none focus:border-red-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Tahun Ajaran</label>
+                        <input type="text" id="reg-ta" value="2025/2026" placeholder="Contoh: 2025/2026"
+                            class="w-full bg-slate-50 border p-3 rounded-xl font-medium text-xs outline-none focus:border-red-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Foto Player (Pilih
+                            Gambar)</label>
+                        <input type="file" id="reg-foto" accept="image/*"
+                            class="w-full bg-slate-50 border p-2.5 rounded-xl font-medium text-xs outline-none focus:border-red-500 file:mr-4 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-3 flex-shrink-0">
+                <button onclick="tutupModalTambah()"
+                    class="flex-1 bg-slate-100 text-slate-600 font-bold py-3 rounded-xl text-xs active:scale-95 transition-all">
                     Batal
                 </button>
-                <button onclick="submitPindahKelas()" class="flex-1 bg-[#cc0000] text-white font-bold py-3 rounded-xl text-xs shadow-md shadow-red-100 active:scale-95 transition-all">
-                    Pindahkan
+                <button id="btn-submit-akun" onclick="submitAkunBaru()"
+                    class="flex-1 bg-[#cc0000] text-white font-bold py-3 rounded-xl text-xs shadow-md shadow-red-100 active:scale-95 transition-all">
+                    Simpan Akun
                 </button>
             </div>
         </div>
     </div>
 
+    <p class="text-center text-[10px] font-bold text-slate-300 pt-6 mt-2">SSB Susukan Youth United V1.0</p>
+    <script src="app.js"></script>
     <script>
         lucide.createIcons();
 
-        // Variabel global untuk menampung nama siswa temporer
-        let siswaDipilih = "";
-
-        function cekKelas(kelas) {
-            const btn = document.getElementById('btn-massal');
-            if (kelas === 'u14') {
-                btn.innerText = "Kelulusan Massal Kategori U-14";
+        function toggleFormPlayer(role) {
+            const formPlayer = document.getElementById("form-khusus-player");
+            if (role === 'coach') {
+                formPlayer.classList.add("hidden");
             } else {
-                btn.innerText = `Naikkan Seluruh Kelas ${kelas.toUpperCase()} ke Kelas Baru`;
+                formPlayer.classList.remove("hidden");
             }
         }
 
-        function prosesMassal() {
-            const kelas = document.getElementById('kelas-select').value;
-            if(kelas === 'u14') {
-                confirm("Apakah Anda yakin ingin MELULUSKAN seluruh siswa angkatan U-14?");
-            } else {
-                confirm(`Apakah Anda yakin ingin MENAIKKAN seluruh siswa ${kelas.toUpperCase()} ke tingkatan kelas baru?`);
+        async function fetchDaftarSiswa() {
+            const container = document.getElementById("player-list-container");
+            try {
+                const { data, error } = await _supabase
+                    .from('users')
+                    .select('id_user, nama, role, bio_player(status, kelas, tahun_ajaran, foto)')
+                    .eq('role', 'player');
+
+                if (error) throw error;
+                if (!data || data.length === 0) {
+                    container.innerHTML = `<p class="text-xs text-slate-400 font-medium p-4 text-center">Belum ada data siswa.</p>`;
+                    return;
+                }
+
+                container.innerHTML = "";
+                data.forEach(user => {
+                    const bio = user.bio_player && user.bio_player[0] ? user.bio_player[0] : { status: 'nonaktif', kelas: 14, tahun_ajaran: '2025/2026', foto: '' };
+                    if (bio.kelas === 14) {
+                        const isAktif = bio.status === 'aktif';
+                        const badgeClass = isAktif ? "text-emerald-600 bg-emerald-50 border-emerald-100" : "text-red-500 bg-red-50 border-red-100";
+
+                        const imgSrc = bio.foto && bio.foto.startsWith("data:image") ? bio.foto : '';
+
+                        const itemHtml = `
+                            <div class="bg-white p-4 rounded-3xl border shadow-sm flex justify-between items-center">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full border bg-slate-100 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                                        ${imgSrc ?
+                                `<img src="${imgSrc}" class="w-full h-full object-cover">` :
+                                `<img src="https://api.dicebear.com/7.x/initials/svg?seed=${user.nama}" class="w-full h-full object-cover">`
+                            }
+                                    </div>
+                                    <div>
+                                        <h4 class="font-black text-slate-800 text-sm">${user.nama}</h4>
+                                        <p class="text-[9px] text-slate-400 font-bold mt-0.5">
+                                            TA: <span class="text-slate-600">${bio.tahun_ajaran}</span> • 
+                                            <span class="px-1 py-0.2 rounded border text-[8px] font-extrabold ${badgeClass}">${bio.status.toUpperCase()}</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <select onchange="eksekusiAksi('${user.id_user}', this.value, '${bio.tahun_ajaran}')" class="bg-slate-50 border text-xs font-bold py-1.5 px-2 rounded-xl text-slate-600 outline-none cursor-pointer">
+                                    <option value="">Kelola</option>
+                                    <option value="aktif" ${bio.status === 'aktif' ? 'disabled' : ''}>Aktifkan</option>
+                                    <option value="nonaktif" ${bio.status === 'nonaktif' ? 'disabled' : ''}>Nonaktifkan</option>
+                                    <option value="ganti_ta">Ubah Tahun Ajaran</option>
+                                </select>
+                            </div>
+                        `;
+                        container.insertAdjacentHTML('beforeend', itemHtml);
+                    }
+                });
+            } catch (err) {
+                console.error(err.message);
+                container.innerHTML = `<p class="text-xs text-red-500 font-medium p-4 text-center">Gagal memuat data.</p>`;
             }
         }
 
-        // Fungsi pemicu kelola manual per individu siswa
-        function kelolaManual(aksi, nama) {
-            if(!aksi) return;
-            
-            if(aksi === 'pindah') {
-                siswaDipilih = nama;
-                document.getElementById('modal-desc').innerText = `Memindahkan siswa: ${nama}`;
-                document.getElementById('modal-pindah').classList.remove('hidden'); // Munculkan pop-up modal
-            } else if(aksi === 'nonaktif') {
-                alert(`Akun ${nama} telah dinonaktifkan.`);
-                document.getElementById('status-badge').innerText = "Nonaktif";
-                document.getElementById('status-badge').className = "text-red-500";
-            } else if(aksi === 'aktif') {
-                alert(`Akun ${nama} diaktifkan kembali.`);
-                document.getElementById('status-badge').innerText = "Aktif";
-                document.getElementById('status-badge').className = "text-emerald-600";
+        async function fetchDaftarCoach() {
+            const container = document.getElementById("coach-list-container");
+            try {
+                const { data, error } = await _supabase
+                    .from('users')
+                    .select('id_user, nama, role')
+                    .eq('role', 'coach');
+
+                if (error) throw error;
+                if (!data || data.length === 0) {
+                    container.innerHTML = `<p class="text-xs text-slate-400 font-medium p-4 text-center">Belum ada data pelatih.</p>`;
+                    return;
+                }
+
+                container.innerHTML = "";
+                data.forEach(user => {
+                    // TAMBAHAN: Menyisipkan tombol hapus merah kecil (ikon trash) di ujung kanan baris Coach
+                    const itemHtml = `
+                        <div class="bg-white p-4 rounded-3xl border shadow-sm flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full border bg-slate-100 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                                    <img src="https://api.dicebear.com/7.x/initials/svg?seed=${user.nama}" class="w-full h-full object-cover">
+                                </div>
+                                <div>
+                                    <h4 class="font-black text-slate-800 text-sm">${user.nama}</h4>
+                                    <p class="text-[9px] text-slate-400 font-bold mt-0.5">
+                                        Akses: <span class="px-1.5 py-0.5 rounded border border-amber-200 text-amber-600 bg-amber-50 text-[8px] font-extrabold">Coach</span>
+                                    </p>
+                                </div>
+                            </div>
+                            <button onclick="hapusCoach('${user.id_user}', '${user.nama}')" class="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center active:scale-90 transition-all" title="Hapus Coach">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    `;
+                    container.insertAdjacentHTML('beforeend', itemHtml);
+                });
+                lucide.createIcons(); // Di-render ulang agar icon trash bawaan lucide bisa muncul sempurna
+            } catch (err) {
+                console.error(err.message);
+                container.innerHTML = `<p class="text-xs text-red-500 font-medium p-4 text-center">Gagal memuat data pelatih.</p>`;
             }
-            
-            // Reset dropdown kelola biar balik ke tulisan "Kelola" semula
-            document.getElementById('aksi-manual-select').value = "";
         }
 
-        function tutupModal() {
-            document.getElementById('modal-pindah').classList.add('hidden');
+        // TAMBAHAN: Fungsi baru untuk menghapus baris akun Coach di database users secara permanen
+        async function hapusCoach(idUser, namaCoach) {
+            if (!confirm(`Apakah kamu yakin ingin menghapus akun Coach "${namaCoach}" secara permanen?`)) {
+                return;
+            }
+            try {
+                const { error } = await _supabase
+                    .from('users')
+                    .delete()
+                    .eq('id_user', idUser);
+
+                if (error) throw error;
+                
+                alert(`Akun Coach "${namaCoach}" sukses dihapus.`);
+                fetchDaftarCoach(); // Segarkan ulang list data coach tanpa reload browser
+            } catch (err) {
+                console.error("Gagal menghapus coach:", err.message);
+                alert("Gagal menghapus akun coach.");
+            }
         }
 
-        // FUNGSI SUBMIT KELAS BARU NYATA
-        function submitPindahKelas() {
-            const kelasBaru = document.getElementById('kelas-tujuan-select').value;
-            
-            // Tampilkan alert konfirmasi sukses submit
-            alert(`Sukses! ${siswaDipilih} berhasil dipindahkan secara manual ke kelas ${kelasBaru}.`);
-            
-            // Tutup pop-up modal
-            tutupModal();
+        async function submitAkunBaru() {
+            const nama = document.getElementById("reg-nama").value.trim();
+            const password = document.getElementById("reg-pass").value.trim();
+            const role = document.getElementById("reg-role").value;
+            const noHp = document.getElementById("reg-hp").value.trim();
+            const tahunAjaran = document.getElementById("reg-ta").value.trim();
+            const fileInput = document.getElementById("reg-foto");
+            const btn = document.getElementById("btn-submit-akun");
+
+            if (!nama || !password) {
+                alert("Nama Lengkap dan Password wajib diisi!");
+                return;
+            }
+
+            btn.innerText = "Menyimpan...";
+            btn.disabled = true;
+
+            const imageToBase64 = (file) => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = (error) => reject(error);
+            });
+
+            try {
+                let fotoFinal = "";
+
+                if (role === 'player' && fileInput && fileInput.files.length > 0) {
+                    fotoFinal = await imageToBase64(fileInput.files[0]);
+                }
+
+                const { data: newUser, error: errUser } = await _supabase
+                    .from('users')
+                    .insert([{ nama, password, role }])
+                    .select('id_user')
+                    .single();
+
+                if (errUser) throw errUser;
+
+                if (role === 'player' && newUser) {
+                    const { error: errBio } = await _supabase
+                        .from('bio_player')
+                        .insert([{
+                            id_users: newUser.id_user,
+                            kelas: 14,
+                            status: 'aktif',
+                            no_hp_ortu: noHp || '-',
+                            tahun_ajaran: tahunAjaran || '2025/2026',
+                            foto: fotoFinal
+                        }]);
+                    if (errBio) throw errBio;
+
+                    const { error: errScore } = await _supabase
+                        .from('score')
+                        .insert([{ id_users: newUser.id_user, passing: 0, shoting: 0, dribling: 0, stamina: 0, agility: 0, strangt: 0 }]);
+                    if (errScore) throw errScore;
+                }
+
+                alert(`Sukses! Akun ${nama} berhasil didaftarkan.`);
+                tutupModalTambah();
+                fetchDaftarSiswa();
+                fetchDaftarCoach(); 
+
+            } catch (err) {
+                console.error(err.message);
+                alert("Gagal menambahkan akun. Silakan cek koneksi.");
+            } finally {
+                btn.innerText = "Simpan Akun";
+                btn.disabled = false;
+            }
         }
+
+        function eksekusiAksi(idUser, aksi, taSekarang) {
+            if (!aksi) return;
+            if (aksi === 'aktif' || aksi === 'nonaktif') {
+                updateStatusSiswa(idUser, aksi);
+            } else if (aksi === 'ganti_ta') {
+                ubahTahunAjaran(idUser, taSekarang);
+            }
+        }
+
+        async function updateStatusSiswa(idUser, statusBaru) {
+            if (!confirm(`Ubah status siswa menjadi ${statusBaru.toUpperCase()}?`)) { fetchDaftarSiswa(); return; }
+            try {
+                const { error } = await _supabase.from('bio_player').update({ status: statusBaru }).eq('id_users', idUser);
+                if (error) throw error;
+                alert("Status berhasil diperbarui.");
+                fetchDaftarSiswa();
+            } catch (err) { alert("Gagal memperbarui status."); }
+        }
+
+        async function ubahTahunAjaran(idUser, taSekarang) {
+            const taBaru = prompt("Masukkan Tahun Ajaran Baru:", taSekarang);
+            if (!taBaru || taBaru.trim() === "") { fetchDaftarSiswa(); return; }
+
+            try {
+                const { error } = await _supabase.from('bio_player').update({ tahun_ajaran: taBaru.trim() }).eq('id_users', idUser);
+                if (error) throw error;
+                alert("Tahun Ajaran berhasil diperbarui.");
+                fetchDaftarSiswa();
+            } catch (err) { alert("Gagal mengubah Tahun Ajaran."); }
+        }
+
+        function bukaModalTambah() { document.getElementById("modal-tambah").classList.remove("hidden"); }
+        function tutupModalTambah() {
+            document.getElementById("modal-tambah").classList.add("hidden");
+            document.getElementById("reg-nama").value = "";
+            document.getElementById("reg-pass").value = "";
+            document.getElementById("reg-hp").value = "";
+            document.getElementById("reg-ta").value = "2025/2026";
+            document.getElementById("reg-foto").value = "";
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            fetchDaftarSiswa();
+            fetchDaftarCoach();
+        });
     </script>
 </body>
+
 </html>

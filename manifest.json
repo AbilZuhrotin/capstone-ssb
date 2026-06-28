@@ -1,5 +1,5 @@
 {
-  "name": "SSB Leaderboard",
+  "name": "SSB Tracking",
   "short_name": "SSB-App",
   "start_url": "./index.html",
   "display": "standalone",
