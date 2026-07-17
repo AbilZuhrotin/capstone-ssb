@@ -13,25 +13,48 @@
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen pb-28">
+<body class="bg-slate-50 min-h-screen pb-28 md:pb-12">
 
     <!-- Header Biru Tua Khas Player -->
     <header class="bg-[#1d3557] p-6 text-white shadow-lg relative overflow-hidden mb-8">
         <div class="absolute right-[-20px] top-[-20px] opacity-10">
             <img width="120" height="120" src="https://img.icons8.com/ios-filled/50/football2--v1.png" alt="football2--v1"/>
         </div>
-        <div class="max-w-md mx-auto flex items-center gap-4">
-            <img src="assets/logo.png" alt="Logo SSB" class="w-12 h-12 rounded-full border-2 border-white/20">
-            <div>
-                <h1 class="text-xl font-extrabold tracking-tight">SSB Susukan Youth United</h1>
-                <p class="text-xs text-amber-400 font-bold uppercase tracking-widest">Dashboard Player</p>
+        
+        <!-- Pembungkus Header responsif agar melebar di desktop -->
+        <div class="max-w-md md:max-w-4xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4 relative z-10">
+            <div class="flex items-center gap-4">
+                <img src="assets/logo.png" alt="Logo SSB" class="w-12 h-12 rounded-full border-2 border-white/20">
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight">SSB Susukan Youth United</h1>
+                    <p class="text-xs text-amber-400 font-bold uppercase tracking-widest">Dashboard Player</p>
+                </div>
             </div>
+
+            <!-- NAVBAR LAPTOP (Hanya muncul di desktop/md ke atas) -->
+            <nav class="hidden md:flex items-center gap-2 bg-white/10 p-1.5 rounded-2xl backdrop-blur-sm border border-white/10">
+                <!-- Tab Aktif Leaderboard -->
+                <a href="leaderboard.html" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-black text-[#1d3557] bg-amber-400 shadow-sm transition-all">
+                    <i data-lucide="award" class="w-4 h-4"></i> Leaderboard
+                </a>
+                <a href="player-card.html" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all">
+                    <i data-lucide="contact" class="w-4 h-4"></i> Player Card
+                </a>
+                <a href="analytics.html" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all">
+                    <i data-lucide="trending-up" class="w-4 h-4"></i> Analytics
+                </a>
+                <a href="profile.html" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all">
+                    <i data-lucide="user" class="w-4 h-4"></i> Profile
+                </a>
+            </nav>
         </div>
     </header>
     
-    <!-- Main Container -->
-    <main class="max-w-md mx-auto px-4 space-y-3">
+    <!-- Main Container (Lebar dinaikkan ke md:max-w-2xl agar list lebih proporsional di desktop) -->
+    <main class="max-w-md md:max-w-2xl mx-auto px-4 space-y-3">
         
+        <h2 class="text-xl font-black text-slate-800 uppercase tracking-tight text-center mb-6">Klasemen Pemain</h2>
+
         <!-- Spinner Loading Saat Memuat Klasemen -->
         <div id="leaderboard-loader" class="py-12 flex flex-col items-center justify-center gap-2">
             <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#1d3557]"></div>
@@ -41,10 +64,11 @@
         <!-- Tempat List Klasemen Menempel (Semua lurus ke bawah) -->
         <div id="leaderboard-list" class="space-y-2.5"></div>
         
+        <p class="text-center text-[10px] font-bold text-slate-300 pt-8 mb-6">SSB Susukan Youth United V1.0</p>
     </main>
 
-    <!-- Bottom Navigation Bar Bersama (Tetap Biru) -->
-    <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-[0_-4px_10px_rgba(0,0,0,0.05)] z-50">
+    <!-- BOTTOM NAVIGATION BAR (Sembunyikan otomatis di monitor PC dengan class md:hidden) -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-[0_-4px_10px_rgba(0,0,0,0.05)] z-50">
         <div class="flex justify-around items-center h-20 max-w-md mx-auto px-4">
             <a href="leaderboard.html" class="flex flex-col items-center p-2 text-[#1d3557] bg-slate-100 rounded-full">
                 <i data-lucide="award" class="w-6 h-6"></i>
@@ -60,7 +84,6 @@
             </a>
         </div>
     </div>
-    <p class="text-center text-[10px] font-bold text-slate-300 pt-6">SSB Susukan Youth United V1.0</p>
 
     <script src="app.js"></script>
     <script>
@@ -70,7 +93,6 @@
             const currentSessionUser = localStorage.getItem("id_user");
 
             try {
-                // 1. Ambil data nilai berelasi dari Supabase
                 const { data: listSkor, error } = await _supabase
                     .from('score')
                     .select(`
@@ -95,7 +117,6 @@
                     return;
                 }
 
-                // 2. Sortir riwayat tanggal dari terlama ke terbaru agar loop akhir menyimpan entri paling gres
                 listSkor.sort((a, b) => new Date(a.tgl_penilaiaan) - new Date(b.tgl_penilaiaan));
 
                 const pemainUnik = {};
@@ -110,7 +131,6 @@
                         const dri = item.dribling ?? 0;
                         const agi = item.agility ?? 0;
                         
-                        // FIX BULAT: Menggunakan Math.round agar bulat sama persis dengan halaman Player Card
                         const ovrRating = Math.round((pass + fisik + sho + sta + dri + agi) / 6);
                         
                         pemainUnik[idUser] = {
@@ -123,10 +143,8 @@
 
                 const leaderboardDinamis = Object.values(pemainUnik);
 
-                // 3. Urutkan klasemen dari OVR tertinggi ke terendah
                 leaderboardDinamis.sort((a, b) => b.ovr - a.ovr);
 
-                // Hilangkan spinner loader animasi
                 document.getElementById("leaderboard-loader").remove();
 
                 const listContainer = document.getElementById("leaderboard-list");
@@ -135,10 +153,8 @@
                 leaderboardDinamis.forEach((player, index) => {
                     const peringkatSrt = String(index + 1).padStart(2, '0');
                     
-                    // Deteksi apakah baris ini adalah akun siswa yang sedang login saat ini
                     const apakahAkunSaya = (player.id === currentSessionUser);
 
-                    // FIX HIGHLIGHT: Akun sendiri diberi border tebal oranye & bg keemasan tipis, akun lain border standar putih
                     const borderStyle = apakahAkunSaya 
                         ? 'border-2 border-amber-500 shadow-[0_4px_15px_rgba(245,158,11,0.18)] bg-amber-50/40 font-bold' 
                         : 'border border-slate-100 shadow-sm bg-white';
@@ -147,7 +163,6 @@
                         ? 'text-amber-800 font-extrabold'
                         : 'text-slate-700 font-bold';
 
-                    // Atur warna nomor urut podomoro peringkat (Rank 1 Emas, Rank 2 Perak, Rank 3 Perunggu)
                     const rankColor = index === 0 ? 'text-amber-500' : index === 1 ? 'text-slate-400' : index === 2 ? 'text-amber-700/60' : 'text-slate-300';
 
                     const itemHtml = `
@@ -158,7 +173,7 @@
                                 </span>
                                 <div>
                                     <span class="${textNamaStyle} text-sm uppercase tracking-tight block">
-                                        ${player.nama} ${apakahAkunSaya ? '' : ''}
+                                        ${player.nama}
                                     </span>
                                     <p class="text-[8px] font-bold text-slate-400 uppercase tracking-wider">
                                         ${index === 0 ? 'Top Player' : 'Player'}

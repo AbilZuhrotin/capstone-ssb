@@ -19,86 +19,109 @@
     </style>
 </head>
 
-<body class="bg-slate-50 min-h-screen pb-28">
+<body class="bg-slate-50 min-h-screen pb-28 md:pb-12">
 
     <header class="bg-[#1d3557] p-6 text-white shadow-lg relative overflow-hidden mb-8">
         <div class="absolute right-[-20px] top-[-20px] opacity-10">
             <img width="120" height="120" src="https://img.icons8.com/ios-filled/50/football2--v1.png" alt="football2--v1"/>
         </div>
-        <div class="max-w-md mx-auto flex items-center gap-4">
-            <img src="assets/logo.png" alt="Logo SSB" class="w-12 h-12 rounded-full border-2 border-white/20">
-            <div>
-                <h1 class="text-xl font-extrabold tracking-tight">SSB Susukan Youth United</h1>
-                <p class="text-xs text-amber-400 font-bold uppercase tracking-widest">Dashboard Player</p>
+        
+        <!-- Pembungkus Header responsif agar melebar di desktop -->
+        <div class="max-w-md md:max-w-4xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4 relative z-10">
+            <div class="flex items-center gap-4">
+                <img src="assets/logo.png" alt="Logo SSB" class="w-12 h-12 rounded-full border-2 border-white/20">
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight">SSB Susukan Youth United</h1>
+                    <p class="text-xs text-amber-400 font-bold uppercase tracking-widest">Dashboard Player</p>
+                </div>
             </div>
+
+            <!-- NAVBAR LAPTOP (Hanya muncul di desktop/md ke atas) -->
+            <nav class="hidden md:flex items-center gap-2 bg-white/10 p-1.5 rounded-2xl backdrop-blur-sm border border-white/10">
+                <a href="leaderboard.html" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all">
+                    <i data-lucide="award" class="w-4 h-4"></i> Leaderboard
+                </a>
+                <a href="player-card.html" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all">
+                    <i data-lucide="contact" class="w-4 h-4"></i> Player Card
+                </a>
+                <!-- Tab Aktif Analytics -->
+                <a href="analytics.html" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-black text-[#1d3557] bg-amber-400 shadow-sm transition-all">
+                    <i data-lucide="trending-up" class="w-4 h-4"></i> Analytics
+                </a>
+                <a href="profile.html" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all">
+                    <i data-lucide="user" class="w-4 h-4"></i> Profile
+                </a>
+            </nav>
         </div>
     </header>
     
-    <main class="max-w-md mx-auto px-6">
+    <!-- Lebar main dinaikkan ke md:max-w-4xl agar muat 2 kolom berdampingan -->
+    <main class="max-w-md md:max-w-4xl mx-auto px-6">
         <h2 class="text-xl font-black text-slate-800 uppercase tracking-tight text-center mb-6">Analitik Performa</h2>
 
-        <!-- Wadah Grafik Radar Chart.js -->
-        <div
-            class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 mb-6 flex flex-col items-center relative">
-            <div class="w-full max-w-[280px] h-[280px] flex items-center justify-center">
-                <canvas id="performanceRadarChart"></canvas>
+        <!-- CONTAINER GRID UTAMA: Di HP menumpuk, di PC otomatis terbagi 2 Kolom -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            
+            <!-- Wadah Grafik Radar Chart.js (Sisi Kiri di Desktop) -->
+            <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 flex flex-col items-center relative w-full h-full justify-center min-h-[340px]">
+                <div class="w-full max-w-[280px] h-[280px] flex items-center justify-center">
+                    <canvas id="performanceRadarChart"></canvas>
+                </div>
+                <!-- Ring Ring Spinner Loading Grafik -->
+                <div id="chart-loader"
+                    class="absolute inset-0 bg-white/90 rounded-[2rem] flex flex-col items-center justify-center gap-2 z-10">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#1d3557]"></div>
+                    <span class="text-xs font-bold text-slate-400">Memuat Grafik...</span>
+                </div>
             </div>
-            <!-- Ring Ring Spinner Loading Grafik -->
-            <div id="chart-loader"
-                class="absolute inset-0 bg-white/90 rounded-[2rem] flex flex-col items-center justify-center gap-2 z-10">
-                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#1d3557]"></div>
-                <span class="text-xs font-bold text-slate-400">Memuat Grafik...</span>
+
+            <!-- Catatan & Analisis Pelatih (Sisi Kanan di Desktop) -->
+            <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 text-slate-600 text-sm leading-relaxed space-y-4">
+                <div class="flex items-center gap-2 text-[#1d3557] font-extrabold uppercase tracking-wider text-xs border-b border-slate-100 pb-2">
+                    <i data-lucide="clipboard-text" class="w-4 h-4"></i> Catatan Evaluasi Pelatih
+                </div>
+
+                <p class="font-semibold text-slate-700">Halo <span id="txt-nama">Pemain</span>,</p>
+
+                <p>Berdasarkan grafik di atas, berikut adalah rincian capaian performa latihan kamu bulan ini:</p>
+
+                <!-- Grid Rincian 6 Angka Statistik -->
+                <div class="grid grid-cols-2 gap-x-4 gap-y-2 my-3 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100 font-bold">
+                    <div class="flex justify-between border-b border-slate-200/60 pb-1 px-1">
+                        <span class="text-slate-400">Stamina (Sta):</span> <span id="val-sta" class="text-slate-700">-</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-200/60 pb-1 px-1">
+                        <span class="text-slate-400">Dribble (Dri):</span> <span id="val-dri" class="text-slate-700">-</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-200/60 pb-1 px-1">
+                        <span class="text-slate-400">Shooting (Sho):</span> <span id="val-sho" class="text-slate-700">-</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-200/60 pb-1 px-1">
+                        <span class="text-slate-400">Passing (Pass):</span> <span id="val-pass" class="text-slate-700">-</span>
+                    </div>
+                    <div class="flex justify-between px-1 border-b border-slate-200/60 sm:border-0 pb-1 sm:pb-0">
+                        <span class="text-slate-400">Agility (Agi):</span> <span id="val-agi" class="text-slate-700">-</span>
+                    </div>
+                    <div class="flex justify-between px-1">
+                        <span class="text-slate-400">Fisik (Fis):</span> <span id="val-fis" class="text-slate-700">-</span>
+                    </div>
+                </div>
+
+                <!-- Kontainer Analisis AI Dinamis Berdasarkan Angka Kompetensi -->
+                <div id="analisis-dinamis-container" class="space-y-3 pt-2">
+                    <!-- Kalimat evaluasi otomatis akan disuntik di sini oleh JavaScript -->
+                </div>
+
+                <p class="text-xs text-slate-400 italic pt-2 border-t border-slate-50">Diperbarui oleh: <span id="txt-coach" class="font-bold text-slate-500">Tim Pelatih SSB</span></p>
             </div>
+            
         </div>
 
-        <!-- Catatan & Analisis Pelatih -->
-        <div
-            class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 text-slate-600 text-sm leading-relaxed space-y-4">
-            <div
-                class="flex items-center gap-2 text-[#1d3557] font-extrabold uppercase tracking-wider text-xs border-b border-slate-100 pb-2">
-                <i data-lucide="clipboard-text" class="w-4 h-4"></i> Catatan Evaluasi Pelatih
-            </div>
-
-            <p class="font-semibold text-slate-700">Halo <span id="txt-nama">Pemain</span>,</p>
-
-            <p>Berdasarkan grafik di atas, berikut adalah rincian capaian performa latihan kamu bulan ini:</p>
-
-            <!-- Grid Rincian 6 Angka Statistik -->
-            <div
-                class="grid grid-cols-2 gap-x-4 gap-y-2 my-3 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100 font-bold">
-                <div class="flex justify-between border-b border-slate-200/60 pb-1 px-1">
-                    <span class="text-slate-400">Stamina (Sta):</span> <span id="val-sta" class="text-slate-700">-</span>
-                </div>
-                <div class="flex justify-between border-b border-slate-200/60 pb-1 px-1">
-                    <span class="text-slate-400">Dribble (Dri):</span> <span id="val-dri" class="text-slate-700">-</span>
-                </div>
-                <div class="flex justify-between border-b border-slate-200/60 pb-1 px-1">
-                    <span class="text-slate-400">Shooting (Sho):</span> <span id="val-sho" class="text-slate-700">-</span>
-                </div>
-                <div class="flex justify-between border-b border-slate-200/60 pb-1 px-1">
-                    <span class="text-slate-400">Passing (Pass):</span> <span id="val-pass" class="text-slate-700">-</span>
-                </div>
-                <div class="flex justify-between px-1 border-b border-slate-200/60 sm:border-0 pb-1 sm:pb-0">
-                    <span class="text-slate-400">Agility (Agi):</span> <span id="val-agi" class="text-slate-700">-</span>
-                </div>
-                <div class="flex justify-between px-1">
-                    <span class="text-slate-400">Fisik (Fis):</span> <span id="val-fis" class="text-slate-700">-</span>
-                </div>
-            </div>
-
-            <!-- Kontainer Analisis AI Dinamis Berdasarkan Angka Kompetensi -->
-            <div id="analisis-dinamis-container" class="space-y-3 pt-2">
-                <!-- Kalimat evaluasi otomatis akan disuntik di sini oleh JavaScript -->
-            </div>
-
-            <p class="text-xs text-slate-400 italic pt-2 border-t border-slate-50">Diperbarui oleh: <span id="txt-coach" class="font-bold text-slate-500">Tim Pelatih SSB</span></p>
-        </div>
-        <p class="text-center text-[10px] font-bold text-slate-300 pt-6">SSB Susukan Youth United V1.0</p>
+        <p class="text-center text-[10px] font-bold text-slate-300 pt-8 mb-6">SSB Susukan Youth United V1.0</p>
     </main>
 
-    <!-- Bottom Navigation Bar -->
-    <div
-        class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-[0_-4px_10px_rgba(0,0,0,0.05)] z-50">
+    <!-- BOTTOM NAVIGATION BAR (Sembunyikan otomatis di monitor PC dengan class md:hidden) -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-[0_-4px_10px_rgba(0,0,0,0.05)] z-50">
         <div class="flex justify-around items-center h-20 max-w-md mx-auto px-4">
             <a href="leaderboard.html" class="flex flex-col items-center p-2 text-slate-400 hover:text-[#1d3557]">
                 <i data-lucide="award" class="w-6 h-6"></i>
@@ -122,7 +145,7 @@
         function dapatkanWarnaSkor(nilai) {
             if (nilai >= 90) return 'text-emerald-600'; 
             if (nilai < 75) return 'text-red-500';     
-            return 'text-amber-600';                   
+            return 'text-amber-600';                                   
         }
 
         document.addEventListener("DOMContentLoaded", async () => {
@@ -215,7 +238,6 @@
 
                         let htmlAnalisis = "";
 
-                        // 1. BLOK APRESIASI (HIJAU)
                         if (bagusSekali.length > 0) {
                             const teksAspek = bagusSekali.map(a => `<span class="text-emerald-600 font-extrabold">${a.nama} (${a.nilai})</span>`).join(" dan ");
                             htmlAnalisis += `
@@ -225,7 +247,6 @@
                             `;
                         }
 
-                        // 2. BLOK PERINGATAN EVALUASI (MERAH)
                         if (kurangLatihan.length > 0) {
                             const teksAspekKurang = kurangLatihan.map(a => `<span class="text-red-500 font-extrabold">${a.nama} (${a.nilai})</span>`).join(" dan ");
                             htmlAnalisis += `
@@ -235,7 +256,6 @@
                             `;
                         }
 
-                        // FIX DUKUNGAN: Dilepas kondisinya agar tetap muncul berbarengan jika ada aspek oranye
                         if (butuhDukungan.length > 0) {
                             const teksAspekDukung = butuhDukungan.map(a => `<span class="text-amber-600 font-bold">${a.nama} (${a.nilai})</span>`).join(", ");
                             htmlAnalisis += `
@@ -245,7 +265,6 @@
                             `;
                         }
 
-                        // FIX MOTIVASI AKHIR: Suntikan teks penutup dinamis untuk menyemangati evaluasi kedepan
                         htmlAnalisis += `
                             <p class="text-slate-700 text-sm font-bold pt-1 flex items-center gap-1 text-[#1d3557]">
                                 ⚽ Semangat terus ya untuk terus berkembang dan menghadapi penilaian ke depan!
