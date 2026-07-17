@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administrasi Akun - SSB</title>
+    <link rel="manifest" href="./manifest.json">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -19,11 +20,12 @@
 
 <body class="bg-slate-50 min-h-screen pb-12 relative">
 
+    <!-- Header Merah & Bola -->
     <header class="bg-[#cc0000] p-6 text-white shadow-lg relative overflow-hidden mb-6">
         <div class="absolute right-[-20px] top-[-20px] opacity-10">
             <img width="120" height="120" src="https://img.icons8.com/ios-filled/50/football2--v1.png" alt="football2--v1"/>
         </div>
-        <div class="max-w-md mx-auto flex items-center gap-3">
+        <div class="max-w-md md:max-w-5xl mx-auto flex items-center gap-3">
             <div class="w-12 h-12 rounded-full border-2 border-white/30 bg-white flex items-center justify-center overflow-hidden">
                 <img src="assets/logo.png" class="w-full h-full object-cover">
             </div>
@@ -34,36 +36,49 @@
         </div>
     </header>
 
-    <main class="max-w-md mx-auto px-6">
+    <!-- Main Container diperlebar ke md:max-w-5xl -->
+    <main class="max-w-md md:max-w-5xl mx-auto px-6">
         <div class="flex items-center gap-4 mb-6">
             <a href="dashboard.html"
-                class="w-10 h-10 rounded-full bg-white border flex items-center justify-center shadow-sm">
+                class="w-10 h-10 rounded-full bg-white border flex items-center justify-center shadow-sm active:scale-95 transition-all">
                 <i data-lucide="chevron-left" class="w-5 h-5 text-slate-700"></i>
             </a>
             <h2 class="text-xl font-black text-slate-800">ADMINISTRASI AKUN</h2>
         </div>
 
-        <div class="mb-6">
-            <button onclick="bukaModalTambah()"
-                class="w-full p-4 bg-white border-2 border-dashed border-slate-300 rounded-2xl text-center active:scale-95 transition-all flex items-center justify-center gap-2 shadow-sm text-slate-600 hover:border-red-500 hover:text-red-500">
-                <i data-lucide="user-plus" class="w-5 h-5"></i>
-                <span class="text-xs font-bold">Tambah Akun Baru (Coach / Player)</span>
-            </button>
-        </div>
+        <!-- TATA LETAK GRID UTAMA -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            
+            <!-- SISI KIRI: Tombol Aksi Utama & Daftar Siswa U-14 -->
+            <div class="space-y-4 w-full">
+                <div>
+                    <button onclick="bukaModalTambah()"
+                        class="w-full p-4 bg-white border-2 border-dashed border-slate-300 rounded-2xl text-center active:scale-95 transition-all flex items-center justify-center gap-2 shadow-sm text-slate-600 hover:border-red-500 hover:text-red-500">
+                        <i data-lucide="user-plus" class="w-5 h-5"></i>
+                        <span class="text-xs font-bold">Tambah Akun Baru (Coach / Player)</span>
+                    </button>
+                </div>
 
-        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 ml-1">Daftar Akun Siswa U-14</h3>
+                <div>
+                    <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 ml-1">Daftar Akun Siswa U-14</h3>
+                    <div id="player-list-container" class="space-y-3 mb-6 max-h-[500px] overflow-y-auto pr-1">
+                        <p class="text-xs text-slate-400 font-medium p-4 text-center">Memuat data siswa...</p>
+                    </div>
+                </div>
+            </div>
 
-        <div id="player-list-container" class="space-y-3 mb-6">
-            <p class="text-xs text-slate-400 font-medium p-4 text-center">Memuat data siswa...</p>
-        </div>
+            <!-- SISI KANAN: Khusus Daftar Manajemen Akun Coach -->
+            <div class="w-full">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 ml-1">Daftar Akun Coach / Pelatih</h3>
+                <div id="coach-list-container" class="space-y-3 max-h-[570px] overflow-y-auto pr-1">
+                    <p class="text-xs text-slate-400 font-medium p-4 text-center">Memuat data coach...</p>
+                </div>
+            </div>
 
-        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 ml-1 pt-4">Daftar Akun Coach / Pelatih</h3>
-
-        <div id="coach-list-container" class="space-y-3">
-            <p class="text-xs text-slate-400 font-medium p-4 text-center">Memuat data coach...</p>
         </div>
     </main>
 
+    <!-- Modal Form Tambah Akun -->
     <div id="modal-tambah" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-[2rem] p-6 w-full max-w-sm shadow-2xl max-h-[85vh] flex flex-col">
 
@@ -95,8 +110,7 @@
 
                 <div id="form-khusus-player" class="space-y-4">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">No. HP Orang
-                            Tua</label>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">No. HP Orang Tua</label>
                         <input type="text" id="reg-hp" placeholder="Contoh: 0852xxxxxxxx"
                             class="w-full bg-slate-50 border p-3 rounded-xl font-medium text-xs outline-none focus:border-red-500">
                     </div>
@@ -106,8 +120,7 @@
                             class="w-full bg-slate-50 border p-3 rounded-xl font-medium text-xs outline-none focus:border-red-500">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Foto Player (Pilih
-                            Gambar)</label>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Foto Player (Pilih Gambar)</label>
                         <input type="file" id="reg-foto" accept="image/*"
                             class="w-full bg-slate-50 border p-2.5 rounded-xl font-medium text-xs outline-none focus:border-red-500 file:mr-4 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-red-50 file:text-red-700 hover:file:bg-red-100">
                     </div>
@@ -127,7 +140,8 @@
         </div>
     </div>
 
-    <p class="text-center text-[10px] font-bold text-slate-300 pt-6 mt-2">SSB Susukan Youth United V1.0</p>
+    <p class="text-center text-[10px] font-bold text-slate-300 pt-12">SSB Susukan Youth United V1.0</p>
+    
     <script src="app.js"></script>
     <script>
         lucide.createIcons();
@@ -165,13 +179,13 @@
                         const imgSrc = bio.foto && bio.foto.startsWith("data:image") ? bio.foto : '';
 
                         const itemHtml = `
-                            <div class="bg-white p-4 rounded-3xl border shadow-sm flex justify-between items-center">
+                            <div class="bg-white p-4 rounded-3xl border shadow-sm flex justify-between items-center hover:border-red-100 transition-all">
                                 <div class="flex items-center gap-3">
                                     <div class="w-10 h-10 rounded-full border bg-slate-100 overflow-hidden flex-shrink-0 flex items-center justify-center">
                                         ${imgSrc ?
-                                `<img src="${imgSrc}" class="w-full h-full object-cover">` :
-                                `<img src="https://api.dicebear.com/7.x/initials/svg?seed=${user.nama}" class="w-full h-full object-cover">`
-                            }
+                                            `<img src="${imgSrc}" class="w-full h-full object-cover">` :
+                                            `<img src="https://api.dicebear.com/7.x/initials/svg?seed=${user.nama}" class="w-full h-full object-cover">`
+                                        }
                                     </div>
                                     <div>
                                         <h4 class="font-black text-slate-800 text-sm">${user.nama}</h4>
@@ -214,9 +228,8 @@
 
                 container.innerHTML = "";
                 data.forEach(user => {
-                    // TAMBAHAN: Menyisipkan tombol hapus merah kecil (ikon trash) di ujung kanan baris Coach
                     const itemHtml = `
-                        <div class="bg-white p-4 rounded-3xl border shadow-sm flex justify-between items-center">
+                        <div class="bg-white p-4 rounded-3xl border shadow-sm flex justify-between items-center hover:border-red-100 transition-all">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-full border bg-slate-100 overflow-hidden flex-shrink-0 flex items-center justify-center">
                                     <img src="https://api.dicebear.com/7.x/initials/svg?seed=${user.nama}" class="w-full h-full object-cover">
@@ -235,14 +248,13 @@
                     `;
                     container.insertAdjacentHTML('beforeend', itemHtml);
                 });
-                lucide.createIcons(); // Di-render ulang agar icon trash bawaan lucide bisa muncul sempurna
+                lucide.createIcons(); 
             } catch (err) {
                 console.error(err.message);
                 container.innerHTML = `<p class="text-xs text-red-500 font-medium p-4 text-center">Gagal memuat data pelatih.</p>`;
             }
         }
 
-        // TAMBAHAN: Fungsi baru untuk menghapus baris akun Coach di database users secara permanen
         async function hapusCoach(idUser, namaCoach) {
             if (!confirm(`Apakah kamu yakin ingin menghapus akun Coach "${namaCoach}" secara permanen?`)) {
                 return;
@@ -256,7 +268,7 @@
                 if (error) throw error;
                 
                 alert(`Akun Coach "${namaCoach}" sukses dihapus.`);
-                fetchDaftarCoach(); // Segarkan ulang list data coach tanpa reload browser
+                fetchDaftarCoach(); 
             } catch (err) {
                 console.error("Gagal menghapus coach:", err.message);
                 alert("Gagal menghapus akun coach.");
